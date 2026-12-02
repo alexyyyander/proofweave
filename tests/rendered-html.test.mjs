@@ -1521,7 +1521,8 @@ test("publishes a sourced AI mathematics record without flattening evidence stat
   assert.match(html, /aria-label="Zoom in timeline"/i);
   assert.match(html, /id="history-zoom"[^>]*type="range"[^>]*min="1"[^>]*max="32"/i);
   assert.match(html, /Recent days/i);
-  assert.match(html, /Full record/i);
+  assert.match(html, /Default spacing/i);
+  assert.match(html, /99 dated records/i);
   assert.match(html, /role="tablist"/i);
   assert.match(html, /AI mathematics milestones from January to December 2026/i);
   assert.match(html, /role="tab"/i);

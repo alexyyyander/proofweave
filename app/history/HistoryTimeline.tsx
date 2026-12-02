@@ -64,7 +64,8 @@ export function HistoryTimeline({ milestones: allRecords }: { milestones: Histor
   const dragRef = useRef<{ pointerId: number; x: number; scrollLeft: number; moved: boolean } | null>(null);
   const [dragging, setDragging] = useState(false);
   // Give simultaneous announcements separate hit targets, even in the compact view.
-  const canvasWidth = Math.max(viewportWidth, milestones.length * 48) * zoom;
+  const baseWidth = Math.max(viewportWidth, milestones.length * 48);
+  const canvasWidth = baseWidth * zoom;
   const positions = timelinePositions(milestones, endDate);
   const layout = distributeTimelineLabels(milestones, canvasWidth, positions);
   const compact = zoom < 4;
@@ -128,14 +129,14 @@ export function HistoryTimeline({ milestones: allRecords }: { milestones: Histor
       if (nextZoom === zoom) return;
       const pointerX = Math.max(0, Math.min(viewport.clientWidth, event.clientX - viewport.getBoundingClientRect().left));
       const position = (viewport.scrollLeft + pointerX) / canvasWidth;
-      const nextWidth = viewport.clientWidth * nextZoom;
+      const nextWidth = baseWidth * nextZoom;
       centerRef.current = position + (viewport.clientWidth / 2 - pointerX) / nextWidth;
       setZoom(nextZoom);
     }
     // A non-passive listener keeps wheel zoom from also scrolling the page.
     viewport.addEventListener("wheel", onWheel, { passive: false });
     return () => viewport.removeEventListener("wheel", onWheel);
-  }, [canvasWidth, zoom]);
+  }, [baseWidth, canvasWidth, zoom]);
 
   function changeZoom(value: number, center?: number) {
     const viewport = viewportRef.current;
