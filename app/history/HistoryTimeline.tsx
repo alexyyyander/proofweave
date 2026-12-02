@@ -1,6 +1,6 @@
 "use client";
 
-import { CardTitle, SectionTitle, Field, Button, FieldList, Input, SectionHeading, Surface } from "@/app/components/ui";
+import { CardTitle, SectionTitle, Field, Button, FieldList, Input, Select, SectionHeading, Surface } from "@/app/components/ui";
 
 import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from "react";
 import type { TranslationKey } from "@/app/i18n/translate";
@@ -196,9 +196,9 @@ export function HistoryTimeline({ milestones: allRecords }: { milestones: Histor
           })}
         </div>
         <label className="record-picker">{zh ? "按日期查找记录" : "Find a dated record"}
-          <select value={activeNumber} onChange={event => selectRecord(event.target.value)}>
+          <Select value={activeNumber} onChange={event => selectRecord(event.target.value)}>
             {[...milestones].reverse().map(item => <option key={item.number} value={item.number}>{item.timelineDate} · {item.title}</option>)}
-          </select>
+          </Select>
         </label>
       </div>
       <div className="history-timeline-controls" aria-label={t("history.timeline.controlsAria")}>
