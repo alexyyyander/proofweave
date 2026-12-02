@@ -3949,7 +3949,15 @@ test("footer destinations preserve language and distinguish public drafts from p
         const form = html.match(/<form[^>]*action="https:\/\/github.com\/alexyyyander\/proofweave\/issues\/new".*?<\/form>/s)?.[0] ?? "";
         assert.match(form, /method="get"/i);
         assert.match(form, /erdos-865/);
-        assert.match(form, /<textarea[^>]*name="body"/);
+        const offer = form.match(/<textarea[^>]*name="body"[^>]*>/i)?.[0] ?? "";
+        const maxBody = Number(offer.match(/maxlength="(\d+)"/i)?.[1]);
+        assert.equal(maxBody, 300);
+        const titles = [...form.matchAll(/<option[^>]*value="([^"]+)"/g)].map(match => match[1]);
+        for (const title of [...titles, "漢".repeat(100)]) {
+          const url = new URL("https://github.com/alexyyyander/proofweave/issues/new");
+          url.search = new URLSearchParams({ title, body: "漢".repeat(maxBody) });
+          assert.ok(url.href.length < 4096);
+        }
       } else {
         assert.match(html, /href="mailto:yualex031821@gmail\.com\?subject=Proofweave%20privacy%20request">yualex031821@gmail\.com<\/a>/);
       }

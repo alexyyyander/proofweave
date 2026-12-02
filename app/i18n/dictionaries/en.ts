@@ -340,6 +340,7 @@ export const en = {
   "sponsor.draft": "Open draft on GitHub",
   "sponsor.public": "Sign in to GitHub to edit and publish the public proposal. The maintainer can discuss next steps in the issue. This form collects no payment.",
   "sponsor.subject": "Sponsorship inquiry",
+  "sponsor.offerHint": "Start with a summary of up to {count} characters. Some symbols count twice. You can add the full proposal in the GitHub draft.",
   "sponsor.offer": "Your offer and research goal",
   "sponsor.template": "Type of support (funding, compute or research collaboration):\n\nProposed research milestone:\n\nExpected timeline:",
   "sponsor.back": "Back to open problems",

@@ -340,6 +340,7 @@ export const zhCN: Dictionary = {
   "sponsor.draft": "在 GitHub 打开草稿",
   "sponsor.public": "登录 GitHub 后可编辑并公开发布意向，后续可在议题中与维护者商议。本页不收款，请只填写适合公开的信息。",
   "sponsor.subject": "资助意向",
+  "sponsor.offerHint": "先写一段简述（最多 {count} 字，部分符号占两字）。打开 GitHub 草稿后可以补充完整方案。",
   "sponsor.offer": "你能提供的支持和研究目标",
   "sponsor.template": "支持方式（经费、算力或研究合作）：\n\n拟支持的研究目标：\n\n预期时间：",
   "sponsor.back": "返回开放难题",
