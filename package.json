@@ -54,7 +54,7 @@
     "plugin:package": "node scripts/build-proofweave-plugin-marketplace.mjs",
     "plugin:package:check": "node --test tests/proofweave-plugin-package.test.mjs",
     "plugin:check": "node --test --test-concurrency=1 tests/proofweave-plugin.test.mjs tests/proofweave-plugin-package.test.mjs",
-    "observability:check": "node --check packages/observability/structured-audit.mjs && node --test tests/structured-audit.test.mjs",
+    "observability:check": "node --check packages/observability/structured-audit.mjs && node --test tests/structured-audit.test.mjs tests/profile-render-digest.test.mjs",
     "credit:market:check": "node --check packages/protocol/credit-market.mjs && node --check packages/protocol/verification-market.mjs && node --test tests/credit-market.test.mjs tests/verification-market.test.mjs",
     "credit:receipts:check": "node --test tests/d1-contribution-receipt-store.test.mjs tests/closed-alpha-evidence-flow.test.mjs",
     "credit:receipts:backfill": "node scripts/backfill-receipt-credits.mjs",
@@ -133,11 +133,11 @@
     "@libsql/client": "^0.18.0",
     "@modelcontextprotocol/sdk": "^1.32.2",
     "drizzle-orm": "0.45.4",
-    "e2b": "2.62.0",
+    "e2b": "2.67.1",
     "ethers": "^6.13.0",
     "katex": "0.19.1",
     "modal": "^0.11.1",
-    "next": "16.4.3",
+    "next": "16.4.6",
     "react": "19.3.1",
     "react-dom": "19.3.1",
     "tronweb": "6.5.1",
@@ -168,15 +168,18 @@
   "overrides": {
     "postcss": "8.5.28",
     "sharp": "0.35.5",
-    "ws": "8.21.0",
+    "ws": "8.23.1",
     "undici@^7.0.0": "7.30.1",
     "image-size": "2.0.4",
     "tronweb@6.5.1": {
       "axios": "1.20.0"
     },
-    "hono": "4.13.13",
+    "hono": "4.13.23",
     "body-parser": "2.4.0",
-    "undici8": "npm:undici@8.12.2"
+    "undici8": "npm:undici@8.12.2",
+    "e2b": {
+      "tar": "8.0.5"
+    }
   },
   "type": "module"
 }
