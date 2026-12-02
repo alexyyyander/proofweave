@@ -1566,8 +1566,12 @@ test("publishes a sourced AI mathematics record without flattening evidence stat
   assert.match(html, /arxiv\.org\/abs\/2608\.19301/i);
   assert.match(html, /cscK formulation/i);
   assert.match(html, /github\.com\/plby\/HopfProblem/i);
-  assert.match(html, /Hodge conjecture: inspect the scope and corrections/i);
-  assert.match(html, /not counted as a solved milestone/i);
+  const hodge = html.match(/<section class="history-hodge".*?<\/section>/s)?.[0] ?? "";
+  assert.match(hodge, /general Hodge conjecture remains open/i);
+  assert.match(hodge, /26 October.*Lean formalization/i);
+  assert.match(hodge, /2026-10-29/);
+  assert.match(hodge, /href="#history-panel-28"/);
+  assert.doesNotMatch(html, /A record, not a leaderboard/i);
   assert.match(html, /github\.com\/openai\/PrimeGaps186/i);
   assert.match(html, /three input axioms/i);
   assert.match(html, /Riemann–von Mangoldt and pair-correlation formulas/i);
@@ -3925,6 +3929,32 @@ test("Explore bounds SSR and API results and applies filters before pagination",
   assert.equal((await render("/api/catalog/browse?cursor=malformed")).status, 400);
   const mismatched = new URLSearchParams({ cursor: first.nextCursor, sort: "title" });
   assert.equal((await render(`/api/catalog/browse?${mismatched}`)).status, 400);
+});
+
+test("footer destinations preserve language and distinguish public drafts from private requests", async () => {
+  for (const locale of ["en", "zh-CN"]) {
+    const headers = { "Accept-Language": locale, Cookie: `pw_locale=${locale}` };
+    const prefix = locale === "en" ? "" : "/zh-CN";
+    for (const route of ["/privacy", "/terms", "/support", "/sponsor"]) {
+      const response = await render(route, { headers });
+      assert.equal(response.status, 200);
+      const html = renderedMarkup(await response.text());
+      const footer = html.match(/<nav class="footer-legal-links".*?<\/nav>/s)?.[0] ?? "";
+      for (const link of ["/privacy", "/terms", "/support", "/sponsor"]) {
+        assert.ok(footer.includes(`href="${prefix}${link}"`));
+      }
+      assert.ok(footer.includes('href="https://github.com/alexyyyander/proofweave/issues/new"'));
+      assert.ok(footer.includes('href="https://github.com/alexyyyander/proofweave/security/advisories/new"'));
+      if (route === "/sponsor") {
+        const form = html.match(/<form[^>]*action="https:\/\/github.com\/alexyyyander\/proofweave\/issues\/new".*?<\/form>/s)?.[0] ?? "";
+        assert.match(form, /method="get"/i);
+        assert.match(form, /erdos-865/);
+        assert.match(form, /<textarea[^>]*name="body"/);
+      } else {
+        assert.match(html, /href="mailto:yualex031821@gmail\.com\?subject=Proofweave%20privacy%20request">yualex031821@gmail\.com<\/a>/);
+      }
+    }
+  }
 });
 
 test("homepage selects only three complete public research records", async () => {

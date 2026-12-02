@@ -45,6 +45,7 @@ const evidenceLegend: Array<{ tone: EvidenceTone; labelKey: TranslationKey; deta
 export default async function HistoryPage() {
   const { t, locale } = await getI18n();
   const displayMilestones = getHistoryRecord(locale);
+  const hodgeCorrection = displayMilestones.find(item => item.number === "28");
   return <SiteFrame className="site-shell history-shell primary-page" active="history">
     <PageIntro tone="navy" label={t("nav.primary.aiRecord")} title={t("history.title")}
       description={t("history.description")}
@@ -60,9 +61,20 @@ export default async function HistoryPage() {
 
     <p className="history-update-note">{t("history.updateNote")}</p>
 
-    <section className="history-method" aria-labelledby="hodge-status-title"><div><p className="eyebrow">{t("history.hodge.eyebrow")}</p><SectionTitle id="hodge-status-title">{t("history.hodge.title")}</SectionTitle></div><p>{t("history.hodge.bodyA")}{" "}<a href="https://github.com/openai/math/blob/1581d4cbdd69a0faf34b2089614fe2a814316a6a/history.md" target="_blank" rel="noreferrer">{t("history.hodge.correctionLog")}</a>{" "}{t("history.hodge.bodyB")}{" "}<a href="https://www.claymath.org/millennium/hodge-conjecture/" target="_blank" rel="noreferrer">{t("history.hodge.clay")}</a>{t("history.hodge.bodyC")}{" "}<Link href="/publications/openai-math/032">{t("history.hodge.inspect")} →</Link></p></section>
-
-    <section className="history-method"><div><p className="eyebrow">{t("history.method.eyebrow")}</p><SectionTitle>{t("history.method.title")}</SectionTitle></div><div className="history-method-flow" aria-label={t("history.method.flowAria")}><span>{t("history.method.flow.problem")}</span><i aria-hidden="true">→</i><span>{t("history.method.flow.ai")}</span><i aria-hidden="true">→</i><span>{t("history.method.flow.human")}</span><i aria-hidden="true">→</i><span>{t("history.method.flow.evidence")}</span><i aria-hidden="true">→</i><span>{t("history.method.flow.record")}</span></div><p>{t("history.method.body")}</p></section>
+    <section className="history-hodge" aria-labelledby="hodge-status-title">
+      <SectionTitle id="hodge-status-title">{t("history.hodge.title")}</SectionTitle>
+      <p>{t("history.hodge.scope")}</p>
+      <ul>
+        <li>{t("history.hodge.withdrawals")}</li>
+        <li>{t("history.hodge.formalization")}</li>
+        {hodgeCorrection && <li><time dateTime={hodgeCorrection.timelineDate}>{hodgeCorrection.date}</time> · {hodgeCorrection.summary} <a href={`#history-panel-${hodgeCorrection.number}`}>{t("history.hodge.record")} →</a></li>}
+      </ul>
+      <div className="history-replay-actions">
+        <Link href={pathForLocale("/publications/openai-math/032", locale)}>{t("history.hodge.inspect")} →</Link>
+        <a href="https://github.com/openai/math/blob/main/history.md" target="_blank" rel="noreferrer">{t("history.hodge.log")} ↗</a>
+        <a href="https://www.claymath.org/millennium/hodge-conjecture/" target="_blank" rel="noreferrer">{t("history.hodge.clay")} ↗</a>
+      </div>
+    </section>
 
     <section className="history-cta"><div><p className="eyebrow">{t("history.cta.eyebrow")}</p><SectionTitle>{t("history.cta.title")}</SectionTitle></div><div><p>{t("history.cta.body")}</p><div className="button-row"><ActionLink className="button button-primary" href="/explore">{t("history.cta.explore")} <span aria-hidden="true">→</span></ActionLink><ActionLink className="button button-secondary" href="/demo">{t("history.cta.demo")}</ActionLink></div></div></section>
   </SiteFrame>;
