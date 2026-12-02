@@ -7,6 +7,7 @@ import type { TranslationKey } from "@/app/i18n/translate";
 import { useI18n } from "@/app/i18n/client";
 import type { Locale } from "@/app/i18n/config";
 
+import { recordDate } from "./record-date";
 import { RecordOverview } from "./RecordOverview";
 import { relatedNumbers, type Impact } from "./record-relations";
 
@@ -43,6 +44,7 @@ export type HistoryMilestone = {
   shortTitle: string;
   shortTitleKey?: TranslationKey;
   timelineDate: string;
+  datePrecision?: "month" | "day";
   timelineLane: "above" | "below";
 };
 
@@ -214,7 +216,7 @@ export function HistoryTimeline({ milestones: allRecords }: { milestones: Histor
         <div className="record-detail-controls">
         <label className="record-picker">{zh ? "按日期查找记录" : "Find a dated record"}
           <Select value={activeNumber} onChange={event => selectRecord(event.target.value)}>
-            {[...milestones].reverse().map(item => <option key={item.number} value={item.number}>{item.timelineDate} · {item.title}</option>)}
+            {[...milestones].reverse().map(item => <option key={item.number} value={item.number}>{recordDate(item)} · {item.title}</option>)}
           </Select>
         </label>
       </div>
@@ -306,7 +308,7 @@ export function HistoryTimeline({ milestones: allRecords }: { milestones: Histor
                   tabIndex={isActive ? 0 : -1}
                   type="button"
                 >
-                  <span className="history-timepoint-copy" style={compact && !isActive ? { display: "none" } : undefined}><time dateTime={item.timelineDate}>{dateLabel(item)}</time><strong>{item.shortTitle}</strong>{item.latest ? <em>{t("history.timeline.latestBadge")}</em> : null}</span>
+                  <span className="history-timepoint-copy" style={compact && !isActive ? { display: "none" } : undefined}><time dateTime={recordDate(item)}>{dateLabel(item)}</time><strong>{item.shortTitle}</strong>{item.latest ? <em>{t("history.timeline.latestBadge")}</em> : null}</span>
                   <span className="history-timepoint-node"><b>{item.number}</b></span>
                 </Button>
               );
@@ -330,7 +332,7 @@ export function HistoryTimeline({ milestones: allRecords }: { milestones: Histor
                 tabIndex={0}
               >
                 <header>
-                  <div><p className="history-system"><time dateTime={item.timelineDate}>{item.timelineDate}</time> · {item.system}</p><CardTitle>{item.title}</CardTitle></div>
+                  <div><p className="history-system"><time dateTime={recordDate(item)}>{recordDate(item)}</time> · {item.system}</p><CardTitle>{item.title}</CardTitle></div>
                   <div className="record-badges"><span className={`record-impact impact-${item.impact}`}>{levels[item.impact ?? "specialist"]}</span><span className={`history-state is-${item.evidenceTone}`}>{item.evidence}</span></div>
                 </header>
                 <p className="history-entry-summary">{item.summary}</p>
@@ -387,7 +389,7 @@ function formatMilestoneDate(item: HistoryMilestone, locale: Locale): string {
   if (locale === "en") return item.date;
   const parsed = new Date(`${item.timelineDate}T00:00:00Z`);
   return Number.isFinite(parsed.getTime())
-    ? new Intl.DateTimeFormat(locale, { year: "numeric", month: "short", day: "numeric", timeZone: "UTC" }).format(parsed)
+    ? new Intl.DateTimeFormat(locale, { year: "numeric", month: "short", day: item.datePrecision === "month" ? undefined : "numeric", timeZone: "UTC" }).format(parsed)
     : item.date;
 }
 

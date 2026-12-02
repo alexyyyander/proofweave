@@ -3,6 +3,7 @@
 import { useId, useState } from "react";
 import { Button, CardTitle, Select } from "@/app/components/ui";
 import type { Locale } from "@/app/i18n/config";
+import { recordDate } from "./record-date";
 import type { HistoryMilestone } from "./HistoryTimeline";
 
 type Props = {
@@ -25,12 +26,13 @@ export function RecordOverview({ records, active, locale, onSelect }: Props) {
   const rank = { landmark: 0, major: 1, specialist: 2 };
   const dates = new Map<string, HistoryMilestone[]>();
   for (const entry of months[monthIndex]) {
-    const day = dates.get(entry.timelineDate);
+    const date = recordDate(entry);
+    const day = dates.get(date);
     if (day) day.push(entry);
-    else dates.set(entry.timelineDate, [entry]);
+    else dates.set(date, [entry]);
   }
   for (const day of dates.values()) day.sort((a, b) => rank[a.impact ?? "specialist"] - rank[b.impact ?? "specialist"]);
-  const ordered = dates.get(active.timelineDate)!;
+  const ordered = dates.get(recordDate(active))!;
   const [expandedDate, setExpandedDate] = useState("");
   const limit = 4;
   const expanded = expandedDate === active.timelineDate;
@@ -57,7 +59,7 @@ export function RecordOverview({ records, active, locale, onSelect }: Props) {
     </div>
     <div className="record-agenda">
       <label className="record-day-picker">{zh ? "选择日期" : "Choose a date"}
-        <Select value={active.timelineDate} onChange={event => onSelect(dates.get(event.target.value)![0].number)}>
+        <Select value={recordDate(active)} onChange={event => onSelect(dates.get(event.target.value)![0].number)}>
           {Array.from(dates).reverse().map(([date, group]) => <option value={date} key={date}>
             {date} · {zh ? `${group.length} 条` : `${group.length} ${group.length === 1 ? "record" : "records"}`}
           </option>)}

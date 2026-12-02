@@ -1518,6 +1518,10 @@ test("publishes a sourced AI mathematics record without flattening evidence stat
   assert.match(html, /Follow the record across 2026/i);
   assert.match(html, /Records by month/i);
   assert.match(html, /Browse all 11 landmarks/i);
+  for (const month of ["01", "03", "05"]) {
+    assert.match(html, new RegExp(`<time datetime="2026-${month}">2026-${month}</time>`, "i"));
+    assert.doesNotMatch(html, new RegExp(`<time dateTime="2026-${month}-15"`, "i"));
+  }
   assert.match(html, /Choose a date/i);
   assert.match(html, /<details class="record-detailed"><summary>Explore the detailed timeline/i);
   assert.match(html, /aria-label="Zoom out timeline"/i);
