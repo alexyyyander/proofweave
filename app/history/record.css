@@ -36,3 +36,85 @@
  .record-filters {gap:6px}
  .record-filters button {min-height:42px}
 }
+
+.record-highlights-head, .record-chart-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 6px 18px;
+  margin-bottom: 16px;
+}
+.record-highlights-head h2, .record-chart-head h3 { margin: 0; }
+.record-highlights-head a, .record-show-more { color: var(--indigo-deep); font-size: .9rem; font-weight: 650; }
+.record-highlights-head a:hover, .record-day-entries a:hover { text-decoration: underline; }
+#record-landmarks { scroll-margin-top: 5rem; }
+.record-overview {
+  background: var(--surface);
+  border: var(--border-width) solid var(--line);
+  padding: clamp(16px, 2.5vw, 30px);
+}
+.record-chart-head h3 { font-size: 1.1rem; }
+.record-chart-head > span, .record-month-count { font-family: var(--font-code); font-variant-numeric: tabular-nums; }
+.record-chart-head > span { color: var(--ink-faint); font-size: .85rem; }
+.record-months { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 4px; }
+.record-months button {
+  display: grid;
+  grid-template-rows: auto 52px auto;
+  align-items: end;
+  justify-items: center;
+  gap: 5px;
+  width: 100%;
+  min-width: 0;
+  padding: 8px 0;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--ink-soft);
+  font-size: .8rem;
+}
+.record-months button:disabled { opacity: .65; }
+.record-months button:enabled:hover { background: var(--paper-deep); }
+.record-months button[aria-pressed=true] { color: var(--indigo-deep); background: var(--indigo-soft); font-weight: 750; }
+.record-bar-track {
+  width: 66%; max-width: 48px; height: 100%;
+  display: flex; align-items: flex-end; justify-content: center;
+  border-bottom: var(--border-width) solid var(--line-strong);
+}
+.record-bar-track i { background: var(--navy-raised); display: block; width: 100%; }
+.record-months button:enabled .record-bar-track i { min-height: 2px; }
+.record-months button[aria-pressed=true] .record-bar-track i { background: var(--indigo); }
+.record-agenda {
+  display: grid; grid-template-columns: minmax(150px, 205px) minmax(0, 1fr);
+  gap: 16px 32px; align-items: start;
+  margin-top: 20px; padding-top: 16px; border-top: var(--border-width) solid var(--line);
+}
+.record-day-picker { display: grid; gap: 5px; font-size: .85rem; font-weight: 650; }
+.record-day-picker select { width: 100%; min-height: 44px; }
+.record-day-entries ul { margin: 0; padding: 0; list-style: none; }
+.record-day-entries li + li { border-top: var(--border-width) solid var(--line); }
+.record-day-entries a {
+  display: flex; gap: 16px; justify-content: space-between; align-items: center;
+  min-height: 44px; padding: 8px 4px; line-height: 1.45; color: var(--ink);
+}
+.record-day-entries a[aria-current=true] { color: var(--indigo-deep); font-weight: 650; }
+.record-show-more { min-height: 44px; }
+.record-detailed { margin: 12px 0 24px; }
+.record-detailed summary { width: fit-content; padding: 10px 0; color: var(--ink-soft); cursor: pointer; font-size: .9rem; }
+.record-detail-controls { margin: 10px 0; }
+@media (max-width: 640px) {
+  .record-months { grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 6px 2px; }
+  .record-months button { grid-template-rows: auto 28px auto; }
+  .record-agenda { grid-template-columns: minmax(0, 1fr); gap: 8px; }
+}
+@media (max-width: 640px) {
+  .record-feature ~ .record-feature {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 6px 12px;
+    align-items: center;
+  }
+  .record-feature ~ .record-feature h3 { grid-column: 1 / -1; grid-row: 2; }
+  .record-feature ~ .record-feature p, .record-feature ~ .record-feature .record-read { display: none; }
+  .record-feature ~ .record-feature .history-state { grid-column: 2; grid-row: 1; }
+}

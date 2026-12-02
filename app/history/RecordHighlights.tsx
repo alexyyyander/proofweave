@@ -10,8 +10,11 @@ const features = [
 
 export function RecordHighlights({ items, locale }: {items: HistoryMilestone[]; locale: Locale}) {
   const zh = locale === "zh-CN";
+  const count = items.filter(item => item.impact === "landmark").length;
   return <section className="record-highlights" aria-labelledby="record-highlights-title">
-    <SectionTitle id="record-highlights-title">{zh ? "本期最具影响力的进展" : "Landmarks in this update"}</SectionTitle>
+    <div className="record-highlights-head"><SectionTitle id="record-highlights-title">{zh ? "本期最具影响力的进展" : "Landmarks in this update"}</SectionTitle>
+      <a href="#record-landmarks">{zh ? `查看全部 ${count} 条里程碑` : `Browse all ${count} landmarks`} →</a>
+    </div>
     <div className="record-features">{features.map(feature => {
       const item = items.find(record => record.number === feature.number)!;
       return <a key={item.number} href={`#history-panel-${item.number}`} className="record-feature">
