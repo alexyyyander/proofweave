@@ -1,12 +1,14 @@
 "use client";
 
-import { CardTitle, SectionTitle, Field, Button, FieldList, Input, Select, SectionHeading, Surface } from "@/app/components/ui";
+import { CardTitle, SectionTitle, Field, Button, FieldList, Input, SectionHeading, Surface } from "@/app/components/ui";
 
 import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from "react";
 import type { TranslationKey } from "@/app/i18n/translate";
 import { useI18n } from "@/app/i18n/client";
 import type { Locale } from "@/app/i18n/config";
 
+import { recordDate } from "./record-date";
+import { RecordOverview } from "./RecordOverview";
 import { relatedNumbers, type Impact } from "./record-relations";
 
 export type EvidenceTone = "formal" | "reviewed" | "reproduced" | "announced" | "corrected";
@@ -42,6 +44,7 @@ export type HistoryMilestone = {
   shortTitle: string;
   shortTitleKey?: TranslationKey;
   timelineDate: string;
+  datePrecision?: "month" | "day";
   timelineLane: "above" | "below";
 };
 
@@ -72,9 +75,14 @@ export function HistoryTimeline({ milestones: allRecords }: { milestones: Histor
 
   useEffect(() => {
     function openFragment() {
+      if (window.location.hash === "#record-landmarks") {
+        const latest = allRecords.filter(item => item.impact === "landmark").at(-1);
+        if (latest) { setLevel("landmark"); setActiveNumber(latest.number); }
+        return;
+      }
       const id = /^#history-panel-(\d+)$/.exec(window.location.hash)?.[1];
       if (!id || !allRecords.some(item => item.number === id)) return;
-      setLevel("all");
+      setLevel(current => current !== "all" && allRecords.find(item => item.number === id)?.impact !== current ? "all" : current);
       setActiveNumber(id);
       requestAnimationFrame(() => document.getElementById(`history-panel-${id}`)?.scrollIntoView({ block: "start" }));
     }
@@ -84,7 +92,7 @@ export function HistoryTimeline({ milestones: allRecords }: { milestones: Histor
   }, [allRecords]);
 
   function replaceSelectionHash(number: string) {
-    if (window.location.hash.startsWith("#history-panel-")) window.history.replaceState(null, "", `#history-panel-${number}`);
+    if (window.location.hash === "#record-landmarks" || window.location.hash.startsWith("#history-panel-")) window.history.replaceState(null, "", `#history-panel-${number}`);
   }
 
   function selectRecord(number: string) {
@@ -176,7 +184,7 @@ export function HistoryTimeline({ milestones: allRecords }: { milestones: Histor
         <p>{t("history.timeline.instructions")}</p>
       </SectionHeading>
 
-      <div className="record-index">
+      <div className="record-index" id="record-landmarks">
         <div className="record-impact-title"><strong>{zh ? "按数学影响力浏览" : "Browse by mathematical impact"}</strong>
           <details><summary>{zh ? "评级依据" : "How ratings work"}</summary>
             <p>{zh ? "里程碑涉及长期核心问题，或为多个领域提供可复用的基础。重大进展改变了某个领域已知的界限、方法或证据。专题进展记录特定问题、修订或局部检查。评级是编辑对数学影响的判断；每条另列核验状态。" : "Landmarks address enduring central questions or establish foundations used across fields. Major advances change a field’s bounds, methods or evidence. Specialist progress covers narrower results, revisions and local checks. Ratings express editorial judgment about mathematical influence. Each entry separately identifies its verification status."}</p>
@@ -187,6 +195,7 @@ export function HistoryTimeline({ milestones: allRecords }: { milestones: Histor
             const matches = allRecords.filter(item => key === "all" || item.impact === key);
             return <Button key={key} type="button" aria-pressed={level === key} onClick={() => {
               setLevel(key);
+              if (window.location.hash === "#record-landmarks" && key !== "landmark") window.history.replaceState(null, "", "#timeline");
               if (!matches.some(item => item.number === activeNumber)) {
                 const next = matches[matches.length - 1];
                 setActiveNumber(next.number);
@@ -195,12 +204,15 @@ export function HistoryTimeline({ milestones: allRecords }: { milestones: Histor
             }}>{key === "all" ? (zh ? "全部" : "All") : levels[key]} <span>{matches.length}</span></Button>;
           })}
         </div>
-        <label className="record-picker">{zh ? "按日期查找记录" : "Find a dated record"}
-          <Select value={activeNumber} onChange={event => selectRecord(event.target.value)}>
-            {[...milestones].reverse().map(item => <option key={item.number} value={item.number}>{item.timelineDate} · {item.title}</option>)}
-          </Select>
-        </label>
       </div>
+      <RecordOverview key={level} records={milestones} active={milestones.find(item => item.number === activeNumber) ?? milestones[milestones.length - 1]} locale={locale} onSelect={selectRecord} />
+      <details className="record-detailed" onToggle={event => {
+        if (!event.currentTarget.open) return;
+        const viewport = viewportRef.current;
+        const tab = document.getElementById(`history-tab-${activeNumber}`);
+        if (viewport && tab) viewport.scrollLeft = tab.offsetLeft - viewport.clientWidth / 2;
+      }}>
+        <summary>{zh ? "逐条时间轴" : "Explore the detailed timeline"}</summary>
       <div className="history-timeline-controls" aria-label={t("history.timeline.controlsAria")}>
         <div className="history-timeline-presets">
           <Button type="button" aria-pressed={zoom === 1} onClick={() => changeZoom(1, .5)}>{t("history.timeline.fullRecord")}</Button>
@@ -289,7 +301,7 @@ export function HistoryTimeline({ milestones: allRecords }: { milestones: Histor
                   tabIndex={isActive ? 0 : -1}
                   type="button"
                 >
-                  <span className="history-timepoint-copy" style={compact && !isActive ? { display: "none" } : undefined}><time dateTime={item.timelineDate}>{dateLabel(item)}</time><strong>{item.shortTitle}</strong>{item.latest ? <em>{t("history.timeline.latestBadge")}</em> : null}</span>
+                  <span className="history-timepoint-copy" style={compact && !isActive ? { display: "none" } : undefined}><time dateTime={recordDate(item)}>{dateLabel(item)}</time><strong>{item.shortTitle}</strong>{item.latest ? <em>{t("history.timeline.latestBadge")}</em> : null}</span>
                   <span className="history-timepoint-node"><b>{item.number}</b></span>
                 </Button>
               );
@@ -297,12 +309,14 @@ export function HistoryTimeline({ milestones: allRecords }: { milestones: Histor
         </div>
       </div>
 
+      </details>
+
       <div className="history-panels">
           {milestones.map((item) => {
             const isActive = item.number === activeNumber;
             return (
               <Surface as="article"
-                aria-labelledby={`history-tab-${item.number}`}
+                aria-label={`${dateLabel(item)} · ${item.title}`}
                 className={`history-panel${item.frontier ? " is-frontier" : ""}`}
                 hidden={!isActive}
                 id={`history-panel-${item.number}`}
@@ -311,7 +325,7 @@ export function HistoryTimeline({ milestones: allRecords }: { milestones: Histor
                 tabIndex={0}
               >
                 <header>
-                  <div><p className="history-system">{item.system}</p><CardTitle>{item.title}</CardTitle></div>
+                  <div><p className="history-system"><time dateTime={recordDate(item)}>{recordDate(item)}</time> · {item.system}</p><CardTitle>{item.title}</CardTitle></div>
                   <div className="record-badges"><span className={`record-impact impact-${item.impact}`}>{levels[item.impact ?? "specialist"]}</span><span className={`history-state is-${item.evidenceTone}`}>{item.evidence}</span></div>
                 </header>
                 <p className="history-entry-summary">{item.summary}</p>
@@ -368,7 +382,7 @@ function formatMilestoneDate(item: HistoryMilestone, locale: Locale): string {
   if (locale === "en") return item.date;
   const parsed = new Date(`${item.timelineDate}T00:00:00Z`);
   return Number.isFinite(parsed.getTime())
-    ? new Intl.DateTimeFormat(locale, { year: "numeric", month: "short", day: "numeric", timeZone: "UTC" }).format(parsed)
+    ? new Intl.DateTimeFormat(locale, { year: "numeric", month: "short", day: item.datePrecision === "month" ? undefined : "numeric", timeZone: "UTC" }).format(parsed)
     : item.date;
 }
 
