@@ -1,3 +1,4 @@
+import { researchBetaEnabled } from "@/services/database/research-beta.mjs";
 import {
   MissingDatabaseBindingError,
   getOAuthD1,
@@ -36,6 +37,7 @@ export async function handleRemoteMcp(request: Request): Promise<Response> {
       runnerControlPlaneKeyId: settings.RUNNER_CONTROL_PLANE_KEY_ID,
       runnerControlPlanePrivateKeyJwkJson: settings.RUNNER_CONTROL_PLANE_PRIVATE_KEY_JWK,
       runnerDefaultLimitsJson: settings.RUNNER_DEFAULT_LIMITS_JSON,
+      runnerLongRunGrantJson: settings.RUNNER_LONG_RUN_GRANT_JSON,
       runnerWakeUrl: settings.RUNNER_WAKE_URL,
       runnerWakeToken: settings.RUNNER_WAKE_TOKEN,
       runnerWakeHostAuthorizationToken: settings.RUNNER_WAKE_HOST_AUTHORIZATION_TOKEN,
@@ -46,6 +48,7 @@ export async function handleRemoteMcp(request: Request): Promise<Response> {
       receiptIssuerPrivateKeyJwkJson: settings.RECEIPT_ISSUER_PRIVATE_KEY_JWK,
       receiptIssuerActivatedAt: settings.RECEIPT_ISSUER_ACTIVATED_AT,
       operationMode: operationState.mode,
+      betaEnabled: researchBetaEnabled(settings),
       researchWriteAllowlistJson: settings.PROOFWEAVE_MCP_RESEARCH_WRITE_ALLOWLIST_JSON,
     }).fetch(request);
   } catch (error) {
