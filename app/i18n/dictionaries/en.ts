@@ -1370,7 +1370,7 @@ export const en = {
 
   "history.timeline.eyebrow": "{count} moments · one accelerating frontier",
   "history.timeline.title": "Follow the record across 2026.",
-  "history.timeline.instructions": "Select a month, then a date to read the events and their evidence.",
+  "history.timeline.instructions": "Select a month to explore its events. Open an event to read its evidence.",
   "history.timeline.controlsAria": "Timeline controls",
   "history.timeline.fullRecord": "Default spacing",
   "history.timeline.recentDays": "Recent days",

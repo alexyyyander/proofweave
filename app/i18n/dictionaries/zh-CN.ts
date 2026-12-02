@@ -1367,7 +1367,7 @@ export const zhCN: Dictionary = {
 
   "history.timeline.eyebrow": "{count} 个时刻 · 一个加速的前沿",
   "history.timeline.title": "跟随 2026 年的记录。",
-  "history.timeline.instructions": "点选月份，再按日期查看当天的事件与证据。",
+  "history.timeline.instructions": "点选月份查看当月进展，点开事件即可阅读证据。",
   "history.timeline.controlsAria": "时间线控件",
   "history.timeline.fullRecord": "标准间距",
   "history.timeline.recentDays": "近期",

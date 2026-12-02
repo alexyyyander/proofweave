@@ -1,6 +1,6 @@
 "use client";
 
-import { CardTitle, SectionTitle, Field, Button, FieldList, Input, Select, SectionHeading, Surface } from "@/app/components/ui";
+import { CardTitle, SectionTitle, Field, Button, FieldList, Input, SectionHeading, Surface } from "@/app/components/ui";
 
 import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from "react";
 import type { TranslationKey } from "@/app/i18n/translate";
@@ -205,7 +205,7 @@ export function HistoryTimeline({ milestones: allRecords }: { milestones: Histor
           })}
         </div>
       </div>
-      <RecordOverview records={milestones} active={milestones.find(item => item.number === activeNumber) ?? milestones[milestones.length - 1]} locale={locale} onSelect={selectRecord} />
+      <RecordOverview key={level} records={milestones} active={milestones.find(item => item.number === activeNumber) ?? milestones[milestones.length - 1]} locale={locale} onSelect={selectRecord} />
       <details className="record-detailed" onToggle={event => {
         if (!event.currentTarget.open) return;
         const viewport = viewportRef.current;
@@ -213,13 +213,6 @@ export function HistoryTimeline({ milestones: allRecords }: { milestones: Histor
         if (viewport && tab) viewport.scrollLeft = tab.offsetLeft - viewport.clientWidth / 2;
       }}>
         <summary>{zh ? "逐条时间轴" : "Explore the detailed timeline"}</summary>
-        <div className="record-detail-controls">
-        <label className="record-picker">{zh ? "按日期查找记录" : "Find a dated record"}
-          <Select value={activeNumber} onChange={event => selectRecord(event.target.value)}>
-            {[...milestones].reverse().map(item => <option key={item.number} value={item.number}>{recordDate(item)} · {item.title}</option>)}
-          </Select>
-        </label>
-      </div>
       <div className="history-timeline-controls" aria-label={t("history.timeline.controlsAria")}>
         <div className="history-timeline-presets">
           <Button type="button" aria-pressed={zoom === 1} onClick={() => changeZoom(1, .5)}>{t("history.timeline.fullRecord")}</Button>
