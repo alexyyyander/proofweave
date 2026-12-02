@@ -4,6 +4,8 @@ import { SiteFrame } from "@/app/components/shell/SiteFrame";
 import { PageTitle, SectionTitle, SectionHeading, Surface } from "@/app/components/ui";
 import Link from "next/link";
 import { PageSectionNav } from "../ui";
+import { pathForLocale } from "@/app/i18n/config";
+import { privacyEmail, privacyEmailHref, reportSecurityHref } from "@/app/lib/support-contact";
 import { getI18n } from "@/app/i18n/server";
 import type { Metadata } from "next";
 
@@ -13,9 +15,9 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function TermsPage() {
-  const { t } = await getI18n();
-  return <SiteFrame className="site-shell app-shell" active="about" activeHref="/privacy" mainClassName="page-main legal-main">
-      <Breadcrumb aria-label={t("common.breadcrumb")}><Link href="/about">{t("nav.primary.about")}</Link><span> / </span><span>{t("nav.item.terms")}</span></Breadcrumb>
+  const { t, locale } = await getI18n();
+  return <SiteFrame className="site-shell app-shell" active="about" activeHref="/terms" mainClassName="page-main legal-main">
+      <Breadcrumb aria-label={t("common.breadcrumb")}><Link href={pathForLocale("/about", locale)}>{t("nav.primary.about")}</Link><span> / </span><span>{t("nav.item.terms")}</span></Breadcrumb>
       <SectionHeading as="section" className="legal-hero">
         <p className="eyebrow">{t("terms.eyebrow")}</p>
         <PageTitle>{t("terms.title")}</PageTitle>
@@ -29,11 +31,11 @@ export default async function TermsPage() {
         <Term id="conduct" title={t("terms.conduct.title")}>{t("terms.conduct.body")}</Term>
         <Term title={t("terms.credit.title")}>{t("terms.credit.body")}</Term>
         <Term id="license" title={t("terms.license.title")}>{t("terms.license.body")}</Term>
-        <Term id="deletion" title={t("terms.deletion.title")}>{t("terms.deletion.bodyA")} <Link href="/support">{t("terms.deletion.supportLink")}</Link>{t("terms.deletion.bodyB")}</Term>
+        <Term id="deletion" title={t("terms.deletion.title")}>{t("terms.deletion.bodyA")} <a href={privacyEmailHref}>{privacyEmail}</a>{t("terms.deletion.bodyB")}</Term>
         <Term title={t("terms.age.title")}>{t("terms.age.body")}</Term>
-        <Term title={t("terms.abuse.title")}>{t("terms.abuse.bodyA")} <Link href="/support">{t("terms.abuse.supportLink")}</Link>{t("terms.abuse.bodyB")}</Term>
+        <Term title={t("terms.abuse.title")}>{t("terms.abuse.bodyA")} <Link href={pathForLocale("/support", locale)}>{t("terms.abuse.supportLink")}</Link>{t("terms.abuse.bodyB")}</Term>
         <Term id="alpha" title={t("terms.alpha.title")}>{t("terms.alpha.body")}</Term>
-        <Term title={t("terms.owner.title")}>{t("terms.owner.bodyA")} <a href="https://github.com/alexyyyander" rel="noreferrer" target="_blank">{t("terms.owner.creatorLink")} ↗</a>{t("terms.owner.bodyB")} <a href="https://github.com/alexyyyander/proofweave/issues" rel="noreferrer" target="_blank">{t("terms.owner.issuesLink")} ↗</a>{t("terms.owner.bodyC")} <a href="https://github.com/alexyyyander/proofweave/security/advisories/new" rel="noreferrer" target="_blank">{t("terms.owner.advisoryLink")} ↗</a>{t("terms.owner.bodyD")}</Term>
+        <Term title={t("terms.owner.title")}>{t("terms.owner.bodyA")} <a href="https://github.com/alexyyyander" rel="noreferrer" target="_blank">{t("terms.owner.creatorLink")} ↗</a>{t("terms.owner.bodyB")} <a href="https://github.com/alexyyyander/proofweave/issues" rel="noreferrer" target="_blank">{t("terms.owner.issuesLink")} ↗</a>{t("terms.owner.bodyC")} <a href={reportSecurityHref} rel="noreferrer" target="_blank">{t("terms.owner.advisoryLink")} ↗</a>{t("terms.owner.bodyD")}</Term>
       </section>
     </SiteFrame>;
 }
