@@ -1523,7 +1523,7 @@ test("publishes a sourced AI mathematics record without flattening evidence stat
   assert.match(html, /Recent days/i);
   assert.match(html, /Full record/i);
   assert.match(html, /role="tablist"/i);
-  assert.match(html, /AI mathematics milestones from January to October 2026/i);
+  assert.match(html, /AI mathematics milestones from January to December 2026/i);
   assert.match(html, /role="tab"/i);
   assert.match(html, /aria-selected="true"/i);
   assert.match(html, /role="tabpanel"/i);
@@ -1550,8 +1550,8 @@ test("publishes a sourced AI mathematics record without flattening evidence stat
   assert.match(html, /openai\.com\/index\/model-disproves-discrete-geometry-conjecture/i);
   assert.match(html, /mathoverflow\.net\/questions\/130777/i);
   assert.doesNotMatch(html, /peer-reviewed Jacobian counterexample/i);
-  assert.match(html, /Updated 28 October 2026/i);
-  assert.match(html, /Latest source review: 28 October 2026/i);
+  assert.match(html, /Updated 2 December 2026/i);
+  assert.match(html, /Latest source review: 2 December 2026/i);
   assert.match(html, /arxiv\.org\/abs\/2608\.19068/i);
   assert.match(html, /No generative-AI contribution is disclosed/i);
   assert.match(html, /arxiv\.org\/abs\/2608\.19301/i);
@@ -1584,10 +1584,14 @@ test("publishes a sourced AI mathematics record without flattening evidence stat
   assert.match(html, /7ef5c0cc5ca4b0e072b7a050fca09ab24bc6fa3a\/lean\/docs\/378.md/i);
   assert.match(html, /7ef5c0cc5ca4b0e072b7a050fca09ab24bc6fa3a\/lean\/docs\/079.md/i);
   assert.match(html, /href="\/publications"/i);
-  assert.equal((html.match(/role="tab"/g) ?? []).length, 25);
-  const newestPosition = html.match(/id="history-tab-25"[^>]*style="[^"]*left:([\d.]+)%/);
-  assert.ok(newestPosition, "The October record must have a timeline position");
-  assert.ok(Number(newestPosition[1]) >= 2 && Number(newestPosition[1]) <= 98, "October records must remain inside the timeline");
+  assert.equal((html.match(/role="tab"/g) ?? []).length, 99);
+  assert.match(html, /Alpöge and Claude’s proof of the Riemann hypothesis/);
+  assert.match(html, /Unchecked by submitter/);
+  assert.match(html, /How ratings work/);
+  assert.match(html, /href="#history-panel-54"/);
+  const newestPosition = html.match(/id="history-tab-99"[^>]*style="[^"]*left:([\d.]+)%/);
+  assert.ok(newestPosition, "The December record must have a timeline position");
+  assert.ok(Number(newestPosition[1]) >= 2 && Number(newestPosition[1]) <= 98, "December records must remain inside the timeline");
 });
 
 test("keeps public verification and contribution records outside personal workspace chrome", async () => {

@@ -2,10 +2,12 @@
 
 import { CardTitle, SectionTitle, Field, Button, FieldList, Input, SectionHeading, Surface } from "@/app/components/ui";
 
-import { useLayoutEffect, useRef, useState, type CSSProperties } from "react";
+import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from "react";
 import type { TranslationKey } from "@/app/i18n/translate";
 import { useI18n } from "@/app/i18n/client";
 import type { Locale } from "@/app/i18n/config";
+
+import { relatedNumbers, type Impact } from "./record-relations";
 
 export type EvidenceTone = "formal" | "reviewed" | "reproduced" | "announced" | "corrected";
 
@@ -16,12 +18,14 @@ export type HistoryMilestone = {
   system: string;
   summary: string;
   summaryKey?: TranslationKey;
-  aiRole: string;
-  humanRole: string;
+  contribution?: string;
+  impact?: Impact;
+  aiRole?: string;
+  humanRole?: string;
   evidence: string;
   evidenceKey?: TranslationKey;
   evidenceTone: EvidenceTone;
-  significance: string;
+  significance?: string;
   sources: Array<{ label: string; href: string }>;
   reproduction?: {
     label: string;
@@ -41,8 +45,14 @@ export type HistoryMilestone = {
   timelineLane: "above" | "below";
 };
 
-export function HistoryTimeline({ milestones }: { milestones: HistoryMilestone[] }) {
+export function HistoryTimeline({ milestones: allRecords }: { milestones: HistoryMilestone[] }) {
   const { t, locale } = useI18n();
+  const zh = locale === "zh-CN";
+  const levels = zh ? { landmark: "里程碑", major: "重大进展", specialist: "专题进展" } :
+    { landmark: "Landmark", major: "Major advance", specialist: "Specialist progress" };
+  const [level, setLevel] = useState<Impact | "all">("all");
+  const milestones = allRecords.filter(item => level === "all" || item.impact === level);
+  const endDate = allRecords[allRecords.length - 1].timelineDate;
   const dateLabel = (item: HistoryMilestone) => formatMilestoneDate(item, locale);
   const [activeNumber, setActiveNumber] = useState(milestones.at(-1)?.number ?? milestones[0]?.number);
   const tabRefs = useRef<Array<HTMLButtonElement | null>>([]);
@@ -53,10 +63,36 @@ export function HistoryTimeline({ milestones }: { milestones: HistoryMilestone[]
   const wheelZoomRef = useRef({ zoom: 1, time: 0 });
   const dragRef = useRef<{ pointerId: number; x: number; scrollLeft: number; moved: boolean } | null>(null);
   const [dragging, setDragging] = useState(false);
-  const canvasWidth = Math.max(viewportWidth, 1) * zoom;
-  const layout = distributeTimelineLabels(milestones, canvasWidth);
+  // Give simultaneous announcements separate hit targets, even in the compact view.
+  const canvasWidth = Math.max(viewportWidth, milestones.length * 48) * zoom;
+  const positions = timelinePositions(milestones, endDate);
+  const layout = distributeTimelineLabels(milestones, canvasWidth, positions);
   const compact = zoom < 4;
 
+  useEffect(() => {
+    function openFragment() {
+      const id = /^#history-panel-(\d+)$/.exec(window.location.hash)?.[1];
+      if (!id || !allRecords.some(item => item.number === id)) return;
+      setLevel("all");
+      setActiveNumber(id);
+      requestAnimationFrame(() => document.getElementById(`history-panel-${id}`)?.scrollIntoView({ block: "start" }));
+    }
+    openFragment();
+    window.addEventListener("hashchange", openFragment);
+    return () => window.removeEventListener("hashchange", openFragment);
+  }, [allRecords]);
+
+  function replaceSelectionHash(number: string) {
+    if (window.location.hash.startsWith("#history-panel-")) window.history.replaceState(null, "", `#history-panel-${number}`);
+  }
+
+  function selectRecord(number: string) {
+    replaceSelectionHash(number);
+    setActiveNumber(number);
+    const viewport = viewportRef.current;
+    const index = milestones.findIndex(item => item.number === number);
+    if (viewport && index >= 0) viewport.scrollLeft = positions[index] / 100 * canvasWidth - viewport.clientWidth / 2;
+  }
   useLayoutEffect(() => {
     const viewport = viewportRef.current;
     if (!viewport) return;
@@ -69,6 +105,12 @@ export function HistoryTimeline({ milestones }: { milestones: HistoryMilestone[]
     const viewport = viewportRef.current;
     if (viewport) viewport.scrollLeft = centerRef.current * canvasWidth - viewport.clientWidth / 2;
   }, [canvasWidth]);
+
+  useLayoutEffect(() => {
+    const viewport = viewportRef.current;
+    const tab = document.getElementById(`history-tab-${activeNumber}`);
+    if (viewport && tab) viewport.scrollLeft = tab.offsetLeft - viewport.clientWidth / 2;
+  }, [activeNumber, level, viewportWidth]);
 
   useLayoutEffect(() => {
     const viewport = viewportRef.current;
@@ -105,7 +147,7 @@ export function HistoryTimeline({ milestones }: { milestones: HistoryMilestone[]
   }
 
   function recentDays() {
-    changeZoom(16, timelinePosition(milestones.at(-1)?.timelineDate ?? "2026-09-01") / 100);
+    changeZoom(16, positions[positions.length - 1] / 100);
   }
   const tracksIn = (lane: HistoryMilestone["timelineLane"]) => compact ? 1 : Math.max(2, ...layout.filter(({ item }) => item.timelineLane === lane).map(({ timelineTrack }) => timelineTrack + 1));
   const aboveTracks = tracksIn("above");
@@ -116,11 +158,11 @@ export function HistoryTimeline({ milestones }: { milestones: HistoryMilestone[]
     const nextIndex = (index + milestones.length) % milestones.length;
     const next = milestones[nextIndex];
     if (!next) return;
-    setActiveNumber(next.number);
+    selectRecord(next.number);
     const tab = tabRefs.current[nextIndex];
     tab?.focus({ preventScroll: true });
     const viewport = viewportRef.current;
-    if (viewport) viewport.scrollLeft = timelinePosition(next.timelineDate) / 100 * canvasWidth - viewport.clientWidth / 2;
+    if (viewport) viewport.scrollLeft = positions[nextIndex] / 100 * canvasWidth - viewport.clientWidth / 2;
   }
 
   return (
@@ -133,6 +175,31 @@ export function HistoryTimeline({ milestones }: { milestones: HistoryMilestone[]
         <p>{t("history.timeline.instructions")}</p>
       </SectionHeading>
 
+      <div className="record-index">
+        <div className="record-impact-title"><strong>{zh ? "按数学影响力浏览" : "Browse by mathematical impact"}</strong>
+          <details><summary>{zh ? "评级依据" : "How ratings work"}</summary>
+            <p>{zh ? "里程碑涉及长期核心问题，或为多个领域提供可复用的基础。重大进展改变了某个领域已知的界限、方法或证据。专题进展记录特定问题、修订或局部检查。评级是编辑对数学影响的判断；每条另列核验状态。" : "Landmarks address enduring central questions or establish foundations used across fields. Major advances change a field’s bounds, methods or evidence. Specialist progress covers narrower results, revisions and local checks. Ratings express editorial judgment about mathematical influence. Each entry separately identifies its verification status."}</p>
+          </details>
+        </div>
+        <div className="record-filters" role="group" aria-label={zh ? "影响力筛选" : "Impact filter"}>
+          {(["all", "landmark", "major", "specialist"] as const).map(key => {
+            const matches = allRecords.filter(item => key === "all" || item.impact === key);
+            return <Button key={key} type="button" aria-pressed={level === key} onClick={() => {
+              setLevel(key);
+              if (!matches.some(item => item.number === activeNumber)) {
+                const next = matches[matches.length - 1];
+                setActiveNumber(next.number);
+                replaceSelectionHash(next.number);
+              }
+            }}>{key === "all" ? (zh ? "全部" : "All") : levels[key]} <span>{matches.length}</span></Button>;
+          })}
+        </div>
+        <label className="record-picker">{zh ? "按日期查找记录" : "Find a dated record"}
+          <select value={activeNumber} onChange={event => selectRecord(event.target.value)}>
+            {[...milestones].reverse().map(item => <option key={item.number} value={item.number}>{item.timelineDate} · {item.title}</option>)}
+          </select>
+        </label>
+      </div>
       <div className="history-timeline-controls" aria-label={t("history.timeline.controlsAria")}>
         <div className="history-timeline-presets">
           <Button type="button" aria-pressed={zoom === 1} onClick={() => changeZoom(1, .5)}>{t("history.timeline.fullRecord")}</Button>
@@ -179,10 +246,10 @@ export function HistoryTimeline({ milestones }: { milestones: HistoryMilestone[]
         onScroll={(event) => { centerRef.current = (event.currentTarget.scrollLeft + event.currentTarget.clientWidth / 2) / canvasWidth; }}
       >
         <div className="history-time-visual" role="tablist" aria-label={t("history.timeline.tablistAria")} style={{ width: `${canvasWidth}px`, "--timeline-axis-y": `${84 + nodeClearance + aboveTracks * 80}px`, "--timeline-node-clearance": `${nodeClearance}px`, height: `${168 + 2 * nodeClearance + (aboveTracks + belowTracks) * 80}px` } as CSSProperties}>
-          <div className="history-time-axis" aria-hidden="true">{timelineTicks(zoom, locale).map(({ label, date }) => <span key={date} style={{ left: `${timelinePosition(date)}%` }}>{label}</span>)}</div>
+          <div className="history-time-axis" aria-hidden="true">{timelineTicks(zoom, locale, endDate).map(({ label, date }) => <span key={date} style={{ left: `${axisPosition(date, milestones, endDate)}%` }}>{label}</span>)}</div>
           {layout.map(({ item, timelineTrack, timelineNodeOffset }, index) => {
               const isActive = item.number === activeNumber;
-              const position = timelinePosition(item.timelineDate);
+              const position = positions[index];
               const edgeClass = position >= 94 ? " is-edge-end" : position <= 6 ? " is-edge-start" : "";
               const nodeClass = timelineNodeOffset < 0 ? " is-node-above" : timelineNodeOffset > 0 ? " is-node-below" : "";
               return (
@@ -191,10 +258,10 @@ export function HistoryTimeline({ milestones }: { milestones: HistoryMilestone[]
                   aria-label={`${dateLabel(item)}: ${item.title}. ${item.evidence}`}
                   title={`${dateLabel(item)}: ${item.title}`}
                   aria-selected={isActive}
-                  className={`history-timepoint is-${item.timelineLane} tone-${item.evidenceTone}${isActive ? " is-active" : ""}${item.latest ? " is-latest" : ""}${edgeClass}${nodeClass}`}
+                  className={`history-timepoint is-${item.timelineLane} tone-${item.evidenceTone} impact-${item.impact}${isActive ? " is-active" : ""}${item.latest ? " is-latest" : ""}${edgeClass}${nodeClass}`}
                   id={`history-tab-${item.number}`}
                   key={item.number}
-                  onClick={() => setActiveNumber(item.number)}
+                  onClick={() => selectRecord(item.number)}
                   onKeyDown={(event) => {
                     if (event.key === "ArrowDown" || event.key === "ArrowRight") {
                       event.preventDefault();
@@ -244,7 +311,7 @@ export function HistoryTimeline({ milestones }: { milestones: HistoryMilestone[]
               >
                 <header>
                   <div><p className="history-system">{item.system}</p><CardTitle>{item.title}</CardTitle></div>
-                  <span className={`history-state is-${item.evidenceTone}`}>{item.evidence}</span>
+                  <div className="record-badges"><span className={`record-impact impact-${item.impact}`}>{levels[item.impact ?? "specialist"]}</span><span className={`history-state is-${item.evidenceTone}`}>{item.evidence}</span></div>
                 </header>
                 <p className="history-entry-summary">{item.summary}</p>
 
@@ -255,10 +322,18 @@ export function HistoryTimeline({ milestones }: { milestones: HistoryMilestone[]
 
                 {item.reproduction ? <div className="history-reproduction-inline"><div><span className="history-reproduction-label">{t("history.timeline.replayPath")}</span><strong>{item.reproduction.label}</strong><p>{item.reproduction.detail}</p>{item.reproduction.command ? <code>{item.reproduction.command}</code> : null}</div><div className="history-reproduction-links"><a href={item.reproduction.href} rel="noreferrer" target="_blank">{t("history.timeline.openArtifact")} <span aria-hidden="true">↗</span></a>{item.reproduction.workspaceHref && item.reproduction.workspaceLabel ? <a href={item.reproduction.workspaceHref}>{item.reproduction.workspaceLabel} <span aria-hidden="true">→</span></a> : null}</div></div> : null}
 
-                <FieldList layout="stacked" className="history-role-grid"><Field label={t("history.timeline.aiContribution")}>{item.aiRole}</Field><Field label={t("history.timeline.humanContribution")}>{item.humanRole}</Field><Field label={<>{item.frontier ? t("history.timeline.evidenceToday") : t("history.timeline.whyMattered")}</>}> {item.significance}</Field></FieldList>
+                {item.contribution ? <FieldList layout="stacked" className="history-role-grid"><Field label={zh ? "数学家与 AI 的贡献" : "Contributors and AI roles"}>{item.contribution}</Field></FieldList> :
+                <FieldList layout="stacked" className="history-role-grid"><Field label={t("history.timeline.aiContribution")}>{item.aiRole}</Field><Field label={t("history.timeline.humanContribution")}>{item.humanRole}</Field><Field label={<>{item.frontier ? t("history.timeline.evidenceToday") : t("history.timeline.whyMattered")}</>}> {item.significance}</Field></FieldList>}
 
                 {item.frontier ? <div className="history-frontier-boundary"><strong>{t("history.timeline.boundaryTitle")}</strong><p>{item.boundary ?? (item.special === "riemann" ? t("history.timeline.boundaryRiemann") : t("history.timeline.boundaryDefault"))}</p></div> : null}
 
+                {isActive && relatedNumbers(item.number).length > 0 && <nav className="record-related" aria-label={zh ? "相关记录" : "Related records"}>
+                  <strong>{zh ? "相关记录" : "Related records"}</strong>
+                  {relatedNumbers(item.number).map(number => {
+                    const other = allRecords.find(record => record.number === number)!;
+                    return <a key={number} href={`#history-panel-${number}`}>{other.title} →</a>;
+                  })}
+                </nav>}
                 <footer>{item.sources.map((source) => <a href={source.href} key={source.href} rel="noreferrer" target="_blank">{source.label} <span aria-hidden="true">↗</span></a>)}</footer>
               </Surface>
             );
@@ -268,14 +343,14 @@ export function HistoryTimeline({ milestones }: { milestones: HistoryMilestone[]
   );
 }
 
-function distributeTimelineLabels(milestones: HistoryMilestone[], width: number) {
+function distributeTimelineLabels(milestones: HistoryMilestone[], width: number, positions: number[]) {
   const lastPositions: Record<HistoryMilestone["timelineLane"], number[]> = { above: [], below: [] };
   const lastNodePositions: number[] = [];
   const minimumGap = 188 / width * 100;
   const minimumNodeGap = 48 / width * 100;
 
-  return milestones.map((item) => {
-    const position = timelinePosition(item.timelineDate);
+  return milestones.map((item, index) => {
+    const position = positions[index];
     const tracks = lastPositions[item.timelineLane];
     let timelineTrack = tracks.findIndex((lastPosition) => position - lastPosition >= minimumGap);
     if (timelineTrack === -1) timelineTrack = tracks.length;
@@ -296,17 +371,26 @@ function formatMilestoneDate(item: HistoryMilestone, locale: Locale): string {
     : item.date;
 }
 
-function timelinePosition(date: string) {
-  const start = Date.parse("2026-01-01T00:00:00Z");
-  const end = Date.parse("2026-10-31T00:00:00Z");
-  return 2 + 96 * (Date.parse(`${date}T00:00:00Z`) - start) / (end - start);
+// Insert an equal amount of horizontal room for every record. Month ticks use
+// the same transformation as the nodes, including on days with multiple events.
+const origin = Date.UTC(2026, 0, 1);
+const dayOffset = (date: string) => (Date.parse(date + "T00:00:00Z") - origin) / 86400000;
+function positionAt(date: string, index: number, count: number, endDate: string) {
+  return 2 + 96 * (dayOffset(date) + 6 * index) / (dayOffset(endDate) + 6 * Math.max(1, count - 1));
+}
+function timelinePositions(items: HistoryMilestone[], endDate: string) {
+  return items.map((item, index) => positionAt(item.timelineDate, index, items.length, endDate));
+}
+function axisPosition(date: string, items: HistoryMilestone[], endDate: string) {
+  const next = items.findIndex(item => item.timelineDate >= date);
+  return positionAt(date, next < 0 ? items.length - 1 : next, items.length, endDate);
 }
 
-function timelineTicks(zoom: number, locale: Locale) {
+function timelineTicks(zoom: number, locale: Locale, endDate: string) {
   const ticks: Array<{ date: string; label: string }> = [];
   const step = zoom >= 12 ? 1 : zoom >= 4 ? 7 : 0;
   const formatter = new Intl.DateTimeFormat(locale, { month: "short", ...(step ? { day: "numeric" } as const : {}), timeZone: "UTC" });
-  for (let day = new Date("2026-01-01T00:00:00Z"); day <= new Date("2026-10-31T00:00:00Z");) {
+  for (let day = new Date("2026-01-01T00:00:00Z"); day <= new Date(endDate + "T00:00:00Z");) {
     const label = formatter.format(day);
     ticks.push({ date: day.toISOString().slice(0, 10), label: locale === "en" ? label.toUpperCase() : label });
     if (step) day.setUTCDate(day.getUTCDate() + step);

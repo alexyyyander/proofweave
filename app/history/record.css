@@ -1,0 +1,38 @@
+/* Editorial impact and the evidence state remain separate throughout the record. */
+.record-highlights {max-width:calc(var(--page-content-width) + 48px); margin:auto; padding:36px 24px 24px}
+.record-highlights h2 { margin:0 0 20px }
+.record-features {display:grid; grid-template-columns:1.35fr 1fr 1fr; gap:12px}
+.record-feature {display:flex; flex-direction:column; align-items:flex-start; gap:12px; color:var(--ink); padding:22px; border:1px solid var(--line,#ccd0d9); border-top:3px solid var(--indigo); background:var(--paper,#fff)}
+.record-feature:first-child {background:#10203b; color:#fff; border-color:#10203b; border-top-color:#526de8}
+.record-feature h3 {font-size:clamp(1.2rem,2vw,1.65rem); line-height:1.22; margin:0; color:inherit}
+.record-feature p {margin:0 0 auto; line-height:1.55; font-size:.94rem}
+.record-feature time,.record-read {font-size:.8rem; font-weight:650}
+.record-read {color:var(--indigo)}
+.record-feature:first-child .record-read {color:#c9d3ff}
+.record-feature:hover .record-read {text-decoration:underline}
+.record-index {padding:18px 0; display:grid; gap:12px; border-top:1px solid var(--line,#ccd0d9)}
+.record-impact-title,.record-filters,.record-badges,.record-related {display:flex; align-items:baseline; flex-wrap:wrap; gap:8px 14px}
+.record-impact-title details {font-size:.86rem}
+.record-impact-title summary {cursor:pointer; color:var(--indigo)}
+.record-impact-title p {max-width:68ch; margin:.6em 0; line-height:1.5}
+.record-filters button {min-height:36px; border:1px solid #bbc2d1; border-radius:4px; padding:6px 12px; color:var(--ink); background:transparent}
+.record-filters button[aria-pressed=true] {background:#162b4c;color:white;border-color:#162b4c}
+.record-filters button span {margin-inline-start:4px; font-variant-numeric:tabular-nums}
+.record-picker {display:grid;gap:6px;max-width:44rem;font-weight:650;font-size:.9rem}
+.record-picker select {width:100%;min-width:0;max-width:100%;background:white;color:#15253c;padding:9px;border:1px solid #aeb8cc;border-radius:4px;font:inherit}
+.record-badges {justify-content:flex-end; align-items:center}
+.record-impact {font-size:.75rem;font-weight:700; padding:.25rem .5rem; border:1px solid currentColor}
+.record-impact.impact-landmark {background:#162b4c;color:white;border-color:#162b4c}
+.history-timepoint.impact-landmark .history-timepoint-node {outline:2px solid var(--indigo);outline-offset:2px}
+.history-panel {scroll-margin-top:5rem}
+.record-related {padding:14px 0;font-size:.86rem; align-items:center}
+.record-related a {text-decoration:underline;text-underline-offset:3px}
+@media(max-width:760px){
+ .record-features {grid-template-columns:1fr}
+ .record-feature {padding:16px;gap:8px}
+ .record-highlights {padding:24px 16px}
+ .record-badges {justify-content:flex-start}
+ .history-panel>header {flex-wrap:wrap}
+ .record-filters {gap:6px}
+ .record-filters button {min-height:42px}
+}
