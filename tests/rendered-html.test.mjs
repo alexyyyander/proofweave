@@ -99,6 +99,11 @@ async function render(pathname = "/", init = {}) {
   );
 }
 
+// Match rendered markup without mistaking client dictionaries in scripts for page content.
+function renderedMarkup(html) {
+  return html.replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi, "").replace(/<!--[\s\S]*?-->/g, "");
+}
+
 // Resolve local imports so stylesheet organization does not weaken visual contracts.
 async function readLocalStyles(url, seen = new Set()) {
   if (seen.has(url.href)) return "";
@@ -110,10 +115,10 @@ async function readLocalStyles(url, seen = new Set()) {
 }
 
 test("five primary destinations share a single accessible page introduction", async () => {
-  for (const [path, label] of [["/", "Overview"], ["/explore", "Research"], ["/workbench", "Workspace"], ["/history", "AI record"], ["/about", "About"]]) {
+  for (const [path, label] of [["/", "Public alpha"], ["/explore", "Research"], ["/workbench", "Workspace"], ["/history", "AI record"], ["/about", "About"]]) {
     const response = await render(path);
     assert.equal(response.status, 200, path);
-    const html = await response.text();
+    const html = renderedMarkup(await response.text());
     assert.equal((html.match(/<h1\b/g) ?? []).length, 1, `${path} must have one page heading`);
     assert.match(html, /class="ui-page-title page-intro__title"/, path);
     assert.ok(html.includes(`class="page-intro__label">${label}</p>`), path);
@@ -946,21 +951,21 @@ test("server-renders the Proofweave welcome page", async () => {
   assert.equal(response.status, 200);
   assert.match(response.headers.get("content-type") ?? "", /^text\/html\b/i);
 
-  const html = await response.text();
+  const html = renderedMarkup(await response.text());
   assert.match(
     html,
     /<title>Proofweave — Advance mathematics through your agent<\/title>/i,
   );
-  assert.match(html, /Advance mathematics through your Agent/i);
+  assert.match(html, /<h1\b[^>]*>Let’s do math<br\s*\/?><em>together\.<\/em><\/h1>/i);
   assert.match(html, /Public alpha/i);
   assert.match(html, /href="\/demo"/i);
-  assert.match(html, /Verify a claim/i);
-  assert.match(html, /Contribution records/i);
+  assert.match(html, /Verify a signed example/i);
+  assert.match(html, /Research library/i);
   assert.match(html, /brand-mark/i);
   assert.doesNotMatch(html, /proof-paper-mark/i);
-  assert.match(html, /Start a target/i);
+  assert.match(html, /Choose a research problem/i);
   assert.match(html, /id="proof-journey"/i);
-  assert.match(html, /Two ways in/i);
+  assert.match(html, /Change one byte in a copy/i);
 });
 
 test("guides a public visitor through the first accountable contribution path", async () => {
@@ -993,7 +998,6 @@ test("consolidates six introduction URLs into two guides without breaking old li
 
 test("serves the public research paths", async () => {
   const expectedPageContent = new Map([
-    ["/showcase", /See a proof become[\s\S]*public contribution/i],
     ["/demo", /Watch one Lean proof become/i],
     ["/history", /From Erdős problems to a formalization frontier/i],
     ["/explore", /Search the frontier\. Choose one exact next action/i],
@@ -1195,6 +1199,21 @@ test("a signed-in profile survives missing optional data and recovers after a co
   } finally {
     await database.prepare("ALTER TABLE offline_credit_entries RENAME TO receipt_credit_entries").run();
   }
+  // The private overview uses attempt metadata even when the event history is offline.
+  await database.prepare(
+    `INSERT INTO agent_attempts (id, person_id, problem_revision_id, agent_label, status, idempotency_key, updated_at)
+     VALUES ('attempt:profile-history', ?, 'problem-revision:formal-conjectures:erdos-865:main:1',
+             'Profile history fixture', 'completed', 'profile-history-test', CURRENT_TIMESTAMP)`,
+  ).bind(person).run();
+  await database.prepare("ALTER TABLE agent_attempt_events RENAME TO offline_attempt_events").run();
+  try {
+    const html = await profile();
+    assert.match(html, /Profile history fixture/);
+    assert.doesNotMatch(html, /class="profile-retry-read"/);
+  } finally {
+    await database.prepare("ALTER TABLE offline_attempt_events RENAME TO agent_attempt_events").run();
+    await database.prepare("DELETE FROM agent_attempts WHERE id = 'attempt:profile-history'").run();
+  }
   const recovered = await profile();
   assert.match(recovered, /class="profile-avatar"/);
   assert.doesNotMatch(recovered, /class="profile-retry-read"/);
@@ -1220,14 +1239,14 @@ test("serves the localized shell and translated information pages", async () => 
 
   const localizedHeaders = { headers: { cookie: "pw_locale=zh-CN" } };
   const home = await render("/", localizedHeaders);
-  const homeHtml = await home.text();
-  assert.match(homeHtml, /让一个证明成为/);
-  assert.match(homeHtml, /公开贡献/);
-  assert.match(homeHtml, /个人委派的形式化数学/);
-  assert.match(homeHtml, /核查一项主张/);
-  assert.match(homeHtml, /开始一个目标/);
-  assert.match(homeHtml, /Person 委派有效/);
-  assert.match(homeHtml, /参考证据检查/);
+  const homeHtml = renderedMarkup(await home.text());
+  assert.match(homeHtml, /让全世界/);
+  assert.match(homeHtml, /一起做数学/);
+  assert.match(homeHtml, /公开 Alpha/);
+  assert.match(homeHtml, /验证签名示例/);
+  assert.match(homeHtml, /<a\b[^>]*href="\/zh-CN\/explore"[^>]*>选一道题开始研究/);
+  assert.match(homeHtml, /研究授权有效/);
+  assert.match(homeHtml, /改动副本的一个字节/);
   assert.doesNotMatch(homeHtml, /筛选工作台任务/);
 
   const explore = await render("/explore", localizedHeaders);
@@ -1438,16 +1457,12 @@ test("serves the localized shell and translated information pages", async () => 
 test("the home doors reflect the deployment write window and published receipts", async () => {
   const response = await render("/");
   assert.equal(response.status, 200);
-  const html = await response.text();
-  // This harness runs the participant surface with writes enabled and has not
-  // published a receipt yet, so the first door must fall back to the reference
-  // console and the second must open the research launcher.
-  assert.match(html, /class="home-door" href="\/workbench#research-launcher"/);
-  assert.match(html, /Open the research launcher/);
-  assert.match(html, /Private by default · you decide what is published/);
-  assert.match(html, /class="home-door" href="#verification-console"/);
-  assert.match(html, /Open the verification console/);
-  assert.match(html, /Reference run: \d+\/\d+ checks pass/);
+  const html = renderedMarkup(await response.text());
+  assert.match(html, /<a\b(?=[^>]*class="rh-primary")(?=[^>]*href="\/explore")[^>]*>/);
+  assert.match(html, /class="rh-problem-start"/);
+  assert.match(html, /class="rh-secondary" href="#verification-console"/);
+  assert.match(html, /id="verification-console"/);
+  assert.doesNotMatch(html, /href="\/receipt\/[^"]+#receipt-verification"/);
   assert.doesNotMatch(html, /Browse pinned targets/);
 });
 
@@ -1483,12 +1498,12 @@ test("keeps information hubs content-driven across viewport heights", async () =
 test("keeps the public directory separate from the personal workspace", async () => {
   const page = await render("/");
   assert.equal(page.status, 200);
-  const html = await page.text();
+  const html = renderedMarkup(await page.text());
   assert.match(html, /Open Proofweave directory/i);
   assert.match(html, /Proofweave menu/i);
   assert.match(html, /Five core surfaces/i);
   assert.match(html, /class="main-nav"[\s\S]*href="\/explore"[\s\S]*href="\/workbench"[\s\S]*href="\/history"[\s\S]*href="\/about"/i);
-  assert.match(html, /Core pages[\s\S]*Research tools[\s\S]*Review queue[\s\S]*Contribution records[\s\S]*Reference/i);
+  assert.match(html, /Core pages[\s\S]*Research tools[\s\S]*Review queue[\s\S]*<a\b[^>]*href="\/receipts"[^>]*>Contribution records<span\b[\s\S]*Reference/i);
   assert.doesNotMatch(html, /<strong>Workspace<\/strong>/i);
   assert.match(html, /href="\/workbench"[^>]*>Workspace<\/a>/i);
   assert.doesNotMatch(html, /aria-label="Footer navigation"/i);
@@ -1506,9 +1521,10 @@ test("publishes a sourced AI mathematics record without flattening evidence stat
   assert.match(html, /aria-label="Zoom in timeline"/i);
   assert.match(html, /id="history-zoom"[^>]*type="range"[^>]*min="1"[^>]*max="32"/i);
   assert.match(html, /Recent days/i);
-  assert.match(html, /Full record/i);
+  assert.match(html, /Default spacing/i);
+  assert.match(html, /99 dated records/i);
   assert.match(html, /role="tablist"/i);
-  assert.match(html, /AI mathematics milestones from January to October 2026/i);
+  assert.match(html, /AI mathematics milestones from January to December 2026/i);
   assert.match(html, /role="tab"/i);
   assert.match(html, /aria-selected="true"/i);
   assert.match(html, /role="tabpanel"/i);
@@ -1535,8 +1551,8 @@ test("publishes a sourced AI mathematics record without flattening evidence stat
   assert.match(html, /openai\.com\/index\/model-disproves-discrete-geometry-conjecture/i);
   assert.match(html, /mathoverflow\.net\/questions\/130777/i);
   assert.doesNotMatch(html, /peer-reviewed Jacobian counterexample/i);
-  assert.match(html, /Updated 28 October 2026/i);
-  assert.match(html, /Latest source review: 28 October 2026/i);
+  assert.match(html, /Updated 2 December 2026/i);
+  assert.match(html, /Latest source review: 2 December 2026/i);
   assert.match(html, /arxiv\.org\/abs\/2608\.19068/i);
   assert.match(html, /No generative-AI contribution is disclosed/i);
   assert.match(html, /arxiv\.org\/abs\/2608\.19301/i);
@@ -1569,10 +1585,14 @@ test("publishes a sourced AI mathematics record without flattening evidence stat
   assert.match(html, /7ef5c0cc5ca4b0e072b7a050fca09ab24bc6fa3a\/lean\/docs\/378.md/i);
   assert.match(html, /7ef5c0cc5ca4b0e072b7a050fca09ab24bc6fa3a\/lean\/docs\/079.md/i);
   assert.match(html, /href="\/publications"/i);
-  assert.equal((html.match(/role="tab"/g) ?? []).length, 25);
-  const newestPosition = html.match(/id="history-tab-25"[^>]*style="[^"]*left:([\d.]+)%/);
-  assert.ok(newestPosition, "The October record must have a timeline position");
-  assert.ok(Number(newestPosition[1]) >= 2 && Number(newestPosition[1]) <= 98, "October records must remain inside the timeline");
+  assert.equal((html.match(/role="tab"/g) ?? []).length, 99);
+  assert.match(html, /Alpöge and Claude’s proof of the Riemann hypothesis/);
+  assert.match(html, /Unchecked by submitter/);
+  assert.match(html, /How ratings work/);
+  assert.match(html, /href="#history-panel-54"/);
+  const newestPosition = html.match(/id="history-tab-99"[^>]*style="[^"]*left:([\d.]+)%/);
+  assert.ok(newestPosition, "The December record must have a timeline position");
+  assert.ok(Number(newestPosition[1]) >= 2 && Number(newestPosition[1]) <= 98, "December records must remain inside the timeline");
 });
 
 test("keeps public verification and contribution records outside personal workspace chrome", async () => {
@@ -1665,21 +1685,28 @@ test("records an attributed problem proposal without promoting it to a theorem o
   );
 });
 
-test("preserves the showcase URL as a redirect to the overview proof journey", async () => {
-  const redirect = await render("/showcase", { redirect: "manual" });
-  assert.equal(redirect.status, 307);
-  assert.match(redirect.headers.get("location") ?? "", /\/#proof-journey$/);
-  const page = await render("/");
-  assert.equal(page.status, 200);
-  const html = await page.text();
-  assert.match(html, /One theorem · six evidence moments/i);
-  assert.match(html, /Pinned declaration/i);
-  assert.match(html, /This story does not run Lean or publish work/i);
-  assert.match(html, /Frontier question/i);
-  assert.match(html, /Independent review/i);
-  assert.match(html, /aria-label="06 Receipt"/i);
-  assert.match(html, /href="#verification-console"/i);
-  assert.match(html, /id="verification-console"/i);
+test("legacy showcase links reach the evidence chain in the requested language", async () => {
+  for (const [source, target, title, labels, disclosure] of [
+    ["/showcase", "/", "From problem statement to contribution receipt", ["Target", "Delegate", "Bundle", "Kernel", "Review", "Receipt"], "Reviewer identities are simulated"],
+    ["/zh-CN/showcase", "/zh-CN", "从题面到贡献收据", ["题面", "委派", "证据包", "内核", "评审", "收据"], "示例使用模拟评审身份"],
+  ]) {
+    const redirect = await render(source, { redirect: "manual" });
+    assert.equal(redirect.status, 307, source);
+    const location = new URL(redirect.headers.get("location"));
+    assert.equal(location.origin, "http://localhost");
+    assert.equal(location.pathname + location.hash, target + "#proof-journey");
+    const page = await render(location.pathname);
+    assert.equal(page.status, 200);
+    const html = renderedMarkup(await page.text());
+    assert.ok(html.includes('id="proof-journey"'));
+    assert.ok(html.includes(title), title);
+    assert.ok(html.includes(disclosure));
+    for (const [index, label] of labels.entries()) {
+      assert.ok(html.includes(`aria-label="0${index + 1} ${label}"`), label);
+    }
+    assert.match(html, /href="#verification-console"/);
+    assert.match(html, /id="verification-console"/);
+  }
 });
 
 test("uses a Google app session for the same stable Person and private account boundary", async () => {
@@ -2171,6 +2198,41 @@ test("does not present a receipt preview as signed public evidence", async () =>
   });
 });
 
+test("renders the signed-in Chinese workbench with legacy imported provenance in the catalog", async () => {
+  const slug = "erdos-865";
+  const id = "claim:legacy-provenance-regression";
+  await database.prepare(`INSERT INTO verification_claims (id, problem_revision_id, claim_type, status, recorded_at)
+    SELECT ?, id, 'source_correspondence', 'imported_unreviewed', CURRENT_TIMESTAMP
+    FROM problem_revisions WHERE slug = ?`).bind(id, slug).run();
+  try {
+    const response = await render(`/api/catalog/${slug}`);
+    assert.equal(response.status, 200);
+    const { record } = await response.json();
+    assert.equal(record.sourceCorrespondence, "imported_unreviewed");
+    assert.equal(record.claims.length, 5);
+    assert.ok(record.displayStatuses.includes("No Proofweave attestation"));
+    const page = await render("/api/catalog/browse?q=Erdos865");
+    assert.equal(page.status, 200);
+    assert.ok((await page.json()).records.some(item => item.slug === slug));
+    const token = crypto.randomUUID();
+    const identity = "identity:legacy-provenance-test";
+    await database.prepare(`INSERT INTO person_identities
+      (id, person_id, provider, provider_subject, email, email_normalized, display_name, email_verified_at, updated_at)
+      VALUES (?, 'person:rendered-proposer', 'google', 'legacy-provenance-test', 'legacy@example.test',
+              'legacy@example.test', 'Test Person', CURRENT_TIMESTAMP, CURRENT_TIMESTAMP)`).bind(identity).run();
+    await database.prepare(`INSERT INTO app_sessions (id, person_id, identity_id, token_hash, expires_at, created_at)
+      VALUES ('session:legacy-provenance-test', 'person:rendered-proposer', ?, ?, '2099-01-01T00:00:00Z', CURRENT_TIMESTAMP)`)
+      .bind(identity, await sha256(token)).run();
+    const workbench = await render("/zh-CN/workbench", { headers: { cookie: `__Host-pw_session=${token}` } });
+    assert.equal(workbench.status, 200);
+    const html = await workbench.text();
+    assert.match(html, /class="my-work-summary"/);
+    assert.doesNotMatch(html, /This page couldn.t load/);
+  } finally {
+    await database.prepare("DELETE FROM verification_claims WHERE id = ?").bind(id).run();
+  }
+});
+
 test("imports the pinned catalog idempotently and serves provenance through the API", async () => {
   await applyMigrations(database, true);
 
@@ -2264,6 +2326,10 @@ test("imports the pinned catalog idempotently and serves provenance through the 
 
 test("renders only a hash-checked, issuer-signed receipt from D1", async () => {
   const { receipt, receiptHash, upstreamReceipt, upstreamReceiptHash, smokeReceipt, lifecycleEvent } = await getSignedReceiptFixture();
+  const home = renderedMarkup(await (await render("/")).text());
+  assert.ok(home.includes(`href="/receipt/${encodeURIComponent(receipt.id)}#receipt-verification"`));
+  assert.ok(!home.includes(`href="/receipt/${encodeURIComponent(smokeReceipt.id)}#receipt-verification"`));
+
 
   const response = await render(`/api/receipts/${receipt.id}`);
   assert.equal(response.status, 200);
@@ -3855,12 +3921,23 @@ test("Explore bounds SSR and API results and applies filters before pagination",
 
 test("homepage selects only three complete public research records", async () => {
   const records = (await (await render("/api/catalog")).json()).records;
-  const html = await (await render("/")).text();
-  const cards = [...html.matchAll(/<article class="ui-surface ui-surface-plain project-card">([\s\S]*?)<\/article>/g)].map(match => match[1]);
+  const html = renderedMarkup(await (await render("/")).text());
+  const cards = [...html.matchAll(/<article class="rh-problem"[^>]*>([\s\S]*?)<\/article>/g)].map(match => match[1]);
   assert.equal(cards.length, 3);
+  const expectedMaterial = {
+    "erdos-865": "Lean statement ready, proof open",
+    "cycle-double-cover-conjecture": "Upstream proof claim available",
+    "p-vs-np": "Lean statement ready, proof open",
+  };
   for (const [index, card] of cards.entries()) {
     assert.ok(card.includes(`/explore/${records[index].slug}`));
-    for (const status of records[index].displayStatuses) assert.ok(card.includes(status), status);
+    assert.ok(card.includes(`/workbench?target=${records[index].slug}#research-launcher`));
+    const material = expectedMaterial[records[index].slug];
+    assert.ok(material, records[index].slug);
+    assert.ok(card.includes(`<dt>Research material</dt><dd>${material}</dd>`));
+    assert.ok(card.includes("<dt>Platform kernel</dt><dd>No acceptance recorded</dd>"));
+    assert.match(card, /Open problem/);
+    assert.match(card, /<dt>Sponsorship<\/dt><dd>(?:Sponsored|No published sponsorship)/);
   }
 });
 

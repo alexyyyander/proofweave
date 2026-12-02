@@ -1,5 +1,4 @@
-import { getD1, getResearchWriteAllowlistValues } from "@/db";
-import { assertResearchWriteAllowed } from "@/services/database/research-write-allowlist.mjs";
+import { getD1, assertParticipantResearchWrite } from "@/db";
 import {
   agentReportedOnly,
   type McpAttempt,
@@ -104,6 +103,7 @@ type AttemptEventRow = EventRow & { attempt_id: string };
 type EventWithIdempotencyRow = EventRow & { idempotency_key: string };
 type RunSummaryRow = {
   delivery_state: string | null;
+  lease_expires_at: string | null;
   delivery_attempts: number | null;
   last_error_code: string | null;
   id: string;
@@ -120,6 +120,10 @@ type RunSummaryRow = {
   received_at: string | null;
 };
 type RunnerKeyRow = { public_key: string };
+
+export type WorkspaceAttempt = Pick<McpAttempt,
+  "id" | "problemSlug" | "problemTitle" | "agentId" | "agentLabel" | "delegationScope" | "status" | "updatedAt"
+>;
 
 const attemptSelect = `
   SELECT
@@ -167,6 +171,7 @@ export interface McpRepository {
   ): Promise<Readonly<{ value: McpAttempt; changed: boolean }> | null>;
   findAttempt(personId: string, attemptId: string): Promise<McpAttempt | null>;
   listAttempts(personId: string): Promise<McpAttempt[]>;
+  listWorkspaceAttempts(personId: string): Promise<WorkspaceAttempt[]>;
   listRunSummaries(personId: string): Promise<readonly McpRunSummary[]>;
 }
 
@@ -251,9 +256,7 @@ class D1McpRepository implements McpRepository {
     if (delegated.agentId !== input.agentId) {
       throw new McpDelegationRequiredError("The delegation certificate does not authorize the requested Agent.");
     }
-    assertResearchWriteAllowed({
-      values: getResearchWriteAllowlistValues(),
-      surface: "participant",
+    await assertParticipantResearchWrite({
       operation: "attempt:create",
       required: ["person", "agent"],
       personId,
@@ -356,9 +359,7 @@ class D1McpRepository implements McpRepository {
       }
       throw error;
     }
-    assertResearchWriteAllowed({
-      values: getResearchWriteAllowlistValues(),
-      surface: "participant",
+    await assertParticipantResearchWrite({
       operation: "progress:write",
       personId,
       agentId: attempt.agentId,
@@ -427,9 +428,7 @@ class D1McpRepository implements McpRepository {
       throw new McpAttemptNotActiveError("Only an active Attempt can be closed.");
     }
 
-    assertResearchWriteAllowed({
-      values: getResearchWriteAllowlistValues(),
-      surface: "participant",
+    await assertParticipantResearchWrite({
       operation: "attempt:lifecycle",
       personId,
       agentId: current.agentId,
@@ -496,9 +495,7 @@ class D1McpRepository implements McpRepository {
       throw new McpAttemptNotActiveError(transition.invalidMessage);
     }
 
-    assertResearchWriteAllowed({
-      values: getResearchWriteAllowlistValues(),
-      surface: "participant",
+    await assertParticipantResearchWrite({
       operation: "attempt:lifecycle",
       personId,
       agentId: current.agentId,
@@ -592,7 +589,7 @@ class D1McpRepository implements McpRepository {
     return toAttempt(row, events.results ?? []);
   }
 
-  async listAttempts(personId: string): Promise<McpAttempt[]> {
+  private async listAttemptRows(personId: string): Promise<AttemptRow[]> {
     const database = getD1();
     const rows = await database
       .prepare(
@@ -602,10 +599,19 @@ class D1McpRepository implements McpRepository {
       )
       .bind(personId)
       .all<AttemptRow>();
-    const attemptRows: AttemptRow[] = rows.results ?? [];
+    return rows.results ?? [];
+  }
+
+  async listWorkspaceAttempts(personId: string): Promise<WorkspaceAttempt[]> {
+    const rows = await this.listAttemptRows(personId);
+    return rows.map(toWorkspaceAttempt);
+  }
+
+  async listAttempts(personId: string): Promise<McpAttempt[]> {
+    const attemptRows = await this.listAttemptRows(personId);
     if (attemptRows.length === 0) return [];
 
-    const events = await database
+    const events = await getD1()
       .prepare(
         `SELECT attempt_event.attempt_id, attempt_event.id, attempt_event.sequence,
                 attempt_event.event_type, attempt_event.message,
@@ -639,7 +645,7 @@ class D1McpRepository implements McpRepository {
                 run.state, run.queued_at, run.started_at, run.finished_at,
                 run.runner_result_hash, result.result_hash, result.canonical_result,
                 result.received_at, delivery.delivery_state, delivery.delivery_attempts,
-                delivery.last_error_code
+                delivery.last_error_code, delivery.lease_expires_at
          FROM runs AS run
          INNER JOIN agent_attempts AS attempt ON attempt.id = run.attempt_id
          LEFT JOIN run_results AS result ON result.run_id = run.id
@@ -734,20 +740,26 @@ function toEvent(row: EventRow): McpAttemptEvent {
   };
 }
 
-function toAttempt(row: AttemptRow, events: readonly EventRow[]): McpAttempt {
+function toWorkspaceAttempt(row: AttemptRow): WorkspaceAttempt {
   return {
     id: row.id,
-    problemRevisionId: row.problem_revision_id,
     problemSlug: row.problem_slug,
     problemTitle: row.problem_title,
     agentId: row.agent_id,
     agentLabel: row.agent_label,
-    delegationCertificateId: row.delegation_certificate_id,
     delegationScope: row.delegation_scope,
     status: row.status,
+    updatedAt: row.updated_at,
+  };
+}
+
+function toAttempt(row: AttemptRow, events: readonly EventRow[]): McpAttempt {
+  return {
+    ...toWorkspaceAttempt(row),
+    problemRevisionId: row.problem_revision_id,
+    delegationCertificateId: row.delegation_certificate_id,
     lastProgressPercent: row.last_progress_percent,
     createdAt: row.created_at,
-    updatedAt: row.updated_at,
     events: events.map(toEvent),
     verificationState: agentReportedOnly,
   };

@@ -1,3 +1,4 @@
+import { researchBetaEnabled } from "../database/research-beta.mjs";
 import {
   RemoteMcpRuntimeConfigurationError,
   createD1RemoteMcpGatewayRuntime,
@@ -41,6 +42,7 @@ export function createCloudflareGatewayWorker({ audit = defaultAudit() } = {}) {
             runnerControlPlaneKeyId: env.RUNNER_CONTROL_PLANE_KEY_ID,
             runnerControlPlanePrivateKeyJwkJson: env.RUNNER_CONTROL_PLANE_PRIVATE_KEY_JWK,
             runnerDefaultLimitsJson: env.RUNNER_DEFAULT_LIMITS_JSON,
+            runnerLongRunGrantJson: env.RUNNER_LONG_RUN_GRANT_JSON,
             runnerWakeUrl: env.RUNNER_WAKE_URL,
             runnerWakeToken: env.RUNNER_WAKE_TOKEN,
             runnerWakeHostAuthorizationToken: env.RUNNER_WAKE_HOST_AUTHORIZATION_TOKEN,
@@ -49,6 +51,7 @@ export function createCloudflareGatewayWorker({ audit = defaultAudit() } = {}) {
             receiptIssuerPrivateKeyJwkJson: env.RECEIPT_ISSUER_PRIVATE_KEY_JWK,
             receiptIssuerActivatedAt: env.RECEIPT_ISSUER_ACTIVATED_AT,
             operationMode: operationState.mode,
+            betaEnabled: researchBetaEnabled(env),
             researchWriteAllowlistJson: env.PROOFWEAVE_MCP_RESEARCH_WRITE_ALLOWLIST_JSON,
           }).fetch(request);
         } catch (error) {
