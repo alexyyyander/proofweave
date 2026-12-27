@@ -23,11 +23,15 @@ function sourceLabel(href: string) {
   if (url.hostname === "math.mit.edu" && url.pathname.startsWith("/~drew/")) {
     return "A. Sutherland · " + url.pathname.split("/").filter(Boolean).slice(1).join("/");
   }
-  if (url.hostname === "github.com" && url.pathname.includes("/commit/")) {
-    return url.pathname.split("/").slice(1, 3).join("/") + " · " + url.pathname.split("/").at(-1)?.slice(0, 8);
+  if (url.hostname === "github.com") {
+    const parts = url.pathname.split("/");
+    const repo = parts.slice(1, 3).join("/");
+    if (parts[3] === "pull") return repo + " · PR #" + parts[4];
+    if (parts[3] === "commit") return repo + " · " + parts[4].slice(0, 8);
+    if (parts[3] !== "blob") return repo;
+    const kind = parts.includes("ComparatorChallenges") ? "Comparator · " : parts.includes("OAI") ? "Lean · " : "";
+    return repo + " · " + kind + parts.at(-1);
   }
-  if (url.hostname === "github.com") return url.pathname.split("/").slice(1, 3).join("/") +
-    (url.pathname.includes("/blob/") ? " · " + url.pathname.split("/").at(-1) : "");
   if (url.hostname === "arxiv.org") return "arXiv " + url.pathname.split("/").at(-1);
   return url.hostname.replace(/^www\./, "") + (url.hostname === "hexagonmath.org" ? " · " + url.pathname.split("/").at(-1) : "");
 }

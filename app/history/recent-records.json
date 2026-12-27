@@ -1036,8 +1036,8 @@
         "zh": "Tate–Shafarevich 群有限性论文勘误"
       },
       "contribution": {
-        "en": "OpenAI issued a correction to the written proof in family 386.",
-        "zh": "OpenAI 修订了第 386 组论文中的文字证明。"
+        "en": "OpenAI lists this correction under December 25 in its history. The revised manuscript reached the main branch on December 27.",
+        "zh": "OpenAI 的年表将此勘误列在 12 月 25 日，修订稿于 12 月 27 日合入主分支。"
       },
       "scope": {
         "en": "The estimate in Proposition 18.3 applies to one list. The revised paragraph gives a separate bound for the number of generators. The theorem statement is unchanged.",
@@ -1050,7 +1050,8 @@
       "tone": "corrected",
       "sources": [
         "https://github.com/openai/math/blob/0364b3e06d1c3b91010358658966a9ae79491f15/preprints/Finiteness-of-Tate-Shafarevich-groups-of-abelian-varieties-over-number-fields-December-19-2026/README.md#correction-december-25-2026",
-        "https://github.com/openai/math/blob/0364b3e06d1c3b91010358658966a9ae79491f15/history.md#december-25-2026"
+        "https://github.com/openai/math/blob/0364b3e06d1c3b91010358658966a9ae79491f15/history.md#december-25-2026",
+        "https://github.com/openai/math/pull/11"
       ]
     },
     {
@@ -1156,8 +1157,8 @@
         "zh": "数域上阿贝尔簇的完整 BSD 公式"
       },
       "contribution": {
-        "en": "An internal OpenAI model produced the manuscripts and Lean proofs in family 387.",
-        "zh": "OpenAI 内部模型完成第 387 组论文与 Lean 证明。"
+        "en": "OpenAI attributes the manuscripts and Lean proofs to an internal model. Its history dates family 387 to December 25. The pull request merged on December 27.",
+        "zh": "OpenAI 披露，论文与 Lean 证明由内部模型完成。官方年表将第 387 组记在 12 月 25 日，相关提交于 12 月 27 日合入主分支。"
       },
       "scope": {
         "en": "The new Lean statement gives the rank and the first nonzero Taylor coefficient of the Hasse–Weil L-function at 1 for every abelian variety over a number field. The independent checks of family 386 concern earlier targets.",
@@ -1171,12 +1172,77 @@
       "sources": [
         "https://github.com/openai/math/blob/0364b3e06d1c3b91010358658966a9ae79491f15/lean/docs/387.md",
         "https://github.com/openai/math/blob/0364b3e06d1c3b91010358658966a9ae79491f15/lean/ComparatorChallenges/NumberFieldBSD.lean",
-        "https://github.com/openai/math/blob/0364b3e06d1c3b91010358658966a9ae79491f15/history.md#december-25-2026"
+        "https://github.com/openai/math/blob/0364b3e06d1c3b91010358658966a9ae79491f15/history.md#december-25-2026",
+        "https://github.com/openai/math/blob/0364b3e06d1c3b91010358658966a9ae79491f15/lean/OAI/AlgebraicGeometry/AbelianVariety/BirchSwinnertonDyer.lean",
+        "https://github.com/openai/math/pull/11"
       ],
       "highlight": {
-        "en": "OpenAI’s December 25 release gives the rank and leading coefficient for abelian varieties. The independent replay of the December 19 release covered different statements.",
-        "zh": "OpenAI 12 月 25 日发布的形式证明给出了秩与首项系数。此前通过第三方重放的是 12 月 19 日的另一组命题。"
+        "en": "OpenAI’s December 25 manuscripts give the rank and leading coefficient for abelian varieties. The independent replay of the earlier rank result covered different statements.",
+        "zh": "OpenAI 署期 12 月 25 日的论文给出了秩与首项系数。此前独立重放覆盖的是 12 月 19 日的另一组命题。"
       }
+    },
+    {
+      "number": "139",
+      "date": "2026-12-25",
+      "impact": "major",
+      "subject": {
+        "en": "Modular forms",
+        "zh": "模形式"
+      },
+      "title": {
+        "en": "Galois conjugates of weight-two eigenforms have equal analytic rank",
+        "zh": "权二本征尖点形式的伽罗瓦共轭具有相同解析秩"
+      },
+      "contribution": {
+        "en": "OpenAI attributes this Lean proof to an internal model. The repository lists the target separately within family 387.",
+        "zh": "OpenAI 将这份 Lean 证明归于内部模型，并在第 387 组中单列了该命题。"
+      },
+      "scope": {
+        "en": "For a normalized cuspidal eigenform of weight two, the Lean statement gives entire continuations of the L-functions obtained by conjugating its Fourier coefficients. All of them vanish to the same order at 1.",
+        "zh": "对归一化的权二本征尖点形式，将傅里叶系数作伽罗瓦共轭后得到一族 L 函数。形式命题断言它们都能延拓为整函数，且在 1 处的消失阶相同。"
+      },
+      "evidence": {
+        "en": "Publisher formalization",
+        "zh": "发布方形式化"
+      },
+      "tone": "formal",
+      "sources": [
+        "https://github.com/openai/math/blob/0364b3e06d1c3b91010358658966a9ae79491f15/lean/docs/387.md",
+        "https://github.com/openai/math/blob/0364b3e06d1c3b91010358658966a9ae79491f15/lean/ComparatorChallenges/ConjugateEigenformRanks.lean",
+        "https://github.com/openai/math/blob/0364b3e06d1c3b91010358658966a9ae79491f15/lean/OAI/NumberTheory/BirchSwinnertonDyer/ConjugateEigenformRanks.lean"
+      ]
+    },
+    {
+      "number": "140",
+      "date": "2026-12-25",
+      "impact": "specialist",
+      "subject": {
+        "en": "Iwasawa theory",
+        "zh": "岩泽理论"
+      },
+      "title": {
+        "en": "A cyclotomic length formula for period-defined zeta classes",
+        "zh": "由周期刻画的 ζ 类的分圆长度公式"
+      },
+      "contribution": {
+        "en": "OpenAI attributes this Lean proof to an internal model. The repository lists the target separately within family 387.",
+        "zh": "OpenAI 将这份 Lean 证明归于内部模型，并在第 387 组中单列了该命题。"
+      },
+      "scope": {
+        "en": "For elliptic curves over ℚ the Lean result covers height-one primes that do not contain 2. It uses zeta classes specified by their periods. Identifying them with Kato’s original classes still requires a comparison outside this Lean proof.",
+        "zh": "对有理数域上的椭圆曲线，这份 Lean 证明给出不含 2 的高度一素理想处的长度公式。证明使用由周期刻画的 ζ 类，要将它们与加藤原先构造的类等同起来，还需借助这份形式证明之外的比较结果。"
+      },
+      "evidence": {
+        "en": "Publisher formalization",
+        "zh": "发布方形式化"
+      },
+      "tone": "formal",
+      "sources": [
+        "https://github.com/openai/math/blob/0364b3e06d1c3b91010358658966a9ae79491f15/lean/docs/387.md",
+        "https://github.com/openai/math/blob/0364b3e06d1c3b91010358658966a9ae79491f15/lean/ComparatorChallenges/KatoMainConjecture.lean",
+        "https://github.com/openai/math/blob/0364b3e06d1c3b91010358658966a9ae79491f15/lean/OAI/NumberTheory/BirchSwinnertonDyer/KatoMainConjecture.lean",
+        "https://github.com/openai/math/pull/11"
+      ]
     }
   ]
 }
