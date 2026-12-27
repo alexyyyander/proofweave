@@ -1161,8 +1161,8 @@
         "zh": "OpenAI 披露，论文与 Lean 证明由内部模型完成。官方年表将第 387 组记在 12 月 25 日，相关提交于 12 月 27 日合入主分支。"
       },
       "scope": {
-        "en": "The new Lean statement gives the rank and the first nonzero Taylor coefficient of the Hasse–Weil L-function at 1 for every abelian variety over a number field. The independent checks of family 386 concern earlier targets.",
-        "zh": "新的 Lean 命题同时给出了数域上任意阿贝尔簇的秩，以及 Hasse–Weil L 函数在 1 处的首个非零泰勒系数。第 386 组的独立复核只覆盖此前的目标。"
+        "en": "For abelian varieties over number fields, the Lean targets give nonvanishing for Re(s) > 1, the rank as the order of vanishing at 1, and the leading Taylor coefficient. For elliptic curves over ℚ, the minimal-equation version proves finite generation of the rational points. The Formal Conjectures version assumes it.",
+        "zh": "对数域上的阿贝尔簇，Lean 命题给出 Hasse–Weil L 函数在 Re(s) > 1 时无零点，在 1 处的消失阶等于秩，并给出首个非零泰勒系数。对有理数域上的椭圆曲线，使用极小方程的版本证明了有理点群有限生成，Formal Conjectures 版本则将其列为前提。"
       },
       "evidence": {
         "en": "Publisher formalization",
@@ -1172,6 +1172,9 @@
       "sources": [
         "https://github.com/openai/math/blob/0364b3e06d1c3b91010358658966a9ae79491f15/lean/docs/387.md",
         "https://github.com/openai/math/blob/0364b3e06d1c3b91010358658966a9ae79491f15/lean/ComparatorChallenges/NumberFieldBSD.lean",
+        "https://github.com/openai/math/blob/0364b3e06d1c3b91010358658966a9ae79491f15/lean/ComparatorChallenges/AbelianVarietyLFunctionNonvanishing.lean",
+        "https://github.com/openai/math/blob/0364b3e06d1c3b91010358658966a9ae79491f15/lean/ComparatorChallenges/StrongBSD.lean",
+        "https://github.com/openai/math/blob/0364b3e06d1c3b91010358658966a9ae79491f15/lean/ComparatorChallenges/FCStrongBSD.lean",
         "https://github.com/openai/math/blob/0364b3e06d1c3b91010358658966a9ae79491f15/history.md#december-25-2026",
         "https://github.com/openai/math/blob/0364b3e06d1c3b91010358658966a9ae79491f15/lean/OAI/AlgebraicGeometry/AbelianVariety/BirchSwinnertonDyer.lean",
         "https://github.com/openai/math/pull/11"
