@@ -4,6 +4,7 @@ import { SectionTitle, Button, EmptyState, Input, SectionHeading, Select } from 
 
 import { ResearchCard } from "@/app/components/research/ResearchCard";
 import { researchCardCopy } from "@/app/lib/research-card-copy";
+import { pathForLocale } from "@/app/i18n/config";
 import { useI18n } from "@/app/i18n/client";
 import type { TranslationKey } from "@/app/i18n/translate";
 import { useCallback, useEffect, useRef, useState } from "react";
@@ -29,9 +30,9 @@ export type ExploreCatalogProblem = CatalogProblemSummary;
 type PageRequest = { criteria: CatalogQuery; cursor: string | null; previous: (string | null)[] };
 
 export function ExploreCatalog({ initialPage, metadata, initialQuery }: {
-  initialPage: CatalogPage; metadata: CatalogMetadata; initialQuery: CatalogQuery;
+  initialPage: CatalogPage; metadata: CatalogMetadata | null; initialQuery: CatalogQuery;
 }) {
-  const { t } = useI18n();
+  const { t, locale } = useI18n();
   const cardCopy = researchCardCopy(t);
   const [criteria, setCriteria] = useState(initialQuery);
   const { opportunity: opportunityFilter, scope: scopeFilter, subject: subjectFilter, q: query, sort } = criteria;
@@ -107,7 +108,7 @@ export function ExploreCatalog({ initialPage, metadata, initialQuery }: {
     };
   }, []);
 
-  const subjects = metadata.subjects;
+  const retrySearch = metadata ? "" : catalogQueryParams(criteria).toString();
   const activeFilterCount = Number(opportunityFilter !== "all") + Number(scopeFilter !== "all") + Number(subjectFilter !== "all");
 
   function resetResults() {
@@ -134,19 +135,22 @@ export function ExploreCatalog({ initialPage, metadata, initialQuery }: {
       <Button className="button button-secondary research-index-clear" onClick={resetResults} type="button" disabled={!query && activeFilterCount === 0 && sort === "recommended"}>{t("explore.reset")}</Button>
     </div>
 
-    <div className="research-index-summary" aria-label={t("explore.summaryAria")}>
+    {metadata ? <div className="research-index-summary" aria-label={t("explore.summaryAria")}>
       <div><span>{t("explore.summary.total")}</span><strong>{metadata.total}</strong><small>{t("explore.summary.totalNote")}</small></div>
       <div><span>{t("explore.summary.bounded")}</span><strong>{metadata.bounded}</strong><small>{t("explore.summary.boundedNote")}</small></div>
       <div><span>{t("explore.summary.open")}</span><strong>{metadata.opportunities.advance}</strong><small>{t("explore.summary.openNote")}</small></div>
       <div><span>{t("explore.summary.verified")}</span><strong>{metadata.opportunities.verified}</strong><small>{t("explore.summary.verifiedNote")}</small></div>
-    </div>
+    </div> : <p className="catalog-result-count" role="status">
+      {t("explore.error.metadata")}{" "}
+      <a href={pathForLocale("/explore", locale) + (retrySearch ? "?" + retrySearch : "")}>{t("explore.error.retry")}</a>
+    </p>}
 
     <div className="research-index-layout">
       <aside className="research-index-filters" aria-label={t("explore.filtersAria")}>
         <div className="research-filter-heading"><span>{t("explore.filters.title")}</span><strong>{pending ? t("explore.filters.updating") : t("explore.filters.page", { page: previous.length + 1 })}</strong></div>
-        <fieldset><legend>{t("explore.filters.contribution")}</legend>{opportunityFilters.map((item) => <Button aria-pressed={opportunityFilter === item.id} className={opportunityFilter === item.id ? "is-active" : ""} key={item.id} onClick={() => updateFilter("opportunity", item.id)} type="button">{t(item.labelKey)}<span>{item.id === "all" ? metadata.total : metadata.opportunities[item.id]}</span></Button>)}</fieldset>
+        <fieldset><legend>{t("explore.filters.contribution")}</legend>{opportunityFilters.map((item) => <Button aria-pressed={opportunityFilter === item.id} className={opportunityFilter === item.id ? "is-active" : ""} key={item.id} onClick={() => updateFilter("opportunity", item.id)} type="button">{t(item.labelKey)}{metadata && <span>{item.id === "all" ? metadata.total : metadata.opportunities[item.id]}</span>}</Button>)}</fieldset>
         <fieldset><legend>{t("explore.filters.scope")}</legend>{scopeFilters.map((item) => <Button aria-pressed={scopeFilter === item.id} className={scopeFilter === item.id ? "is-active" : ""} key={item.id} onClick={() => updateFilter("scope", item.id)} type="button">{t(item.labelKey)}</Button>)}</fieldset>
-        <label className="research-subject-select"><span>{t("explore.filters.subject")}</span><Select value={subjectFilter} onChange={(event) => updateFilter("subject", event.target.value)}><option value="all">{t("explore.filter.allSubjects")}</option>{subjects.map((subject) => <option value={subject.slug} key={subject.slug}>MSC {subject.amsCode} · {subject.name}</option>)}</Select></label>
+        {(metadata || subjectFilter !== "all") && <label className="research-subject-select"><span>{t("explore.filters.subject")}</span><Select value={subjectFilter} onChange={(event) => updateFilter("subject", event.target.value)}><option value="all">{t("explore.filter.allSubjects")}</option>{!metadata && <option value={subjectFilter}>{subjectFilter}</option>}{metadata?.subjects.map((subject) => <option value={subject.slug} key={subject.slug}>MSC {subject.amsCode} · {subject.name}</option>)}</Select></label>}
         <div className="research-filter-note"><strong>{t("explore.boundary.title")}</strong><p>{t("explore.boundary.body")}</p></div>
       </aside>
 

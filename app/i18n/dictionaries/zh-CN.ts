@@ -781,6 +781,7 @@ export const zhCN: Dictionary = {
   "explore.results.unavailable": "结果不可用",
   "explore.results.page": "第 {page} 页 · {count} 个目标",
   "explore.results.clear": "清除筛选",
+  "explore.error.metadata": "统计和完整学科列表暂时不可用，仍可搜索题目。",
   "explore.error.title": "无法加载研究目录。",
   "explore.error.body": "请重试。",
   "explore.error.retry": "重试",

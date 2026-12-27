@@ -781,6 +781,7 @@ export const en = {
   "explore.results.unavailable": "Results unavailable",
   "explore.results.page": "Page {page} · {count} targets",
   "explore.results.clear": "Clear filters",
+  "explore.error.metadata": "Counts and the full subject list are temporarily unavailable. You can still search the catalog.",
   "explore.error.title": "Unable to load the research catalog.",
   "explore.error.body": "Please try again.",
   "explore.error.retry": "Retry",
