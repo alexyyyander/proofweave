@@ -6,7 +6,7 @@ import { type Metadata } from "next";
 import Link from "next/link";
 
 import { HistoryTimeline, type EvidenceTone } from "./HistoryTimeline";
-import { getHistoryRecord } from "./record";
+import { getHistoryRecord, reviewedOn } from "./record";
 import { RecordHighlights } from "./RecordHighlights";
 import { getI18n } from "@/app/i18n/server";
 import { pathForLocale } from "@/app/i18n/config";
@@ -45,12 +45,22 @@ const evidenceLegend: Array<{ tone: EvidenceTone; labelKey: TranslationKey; deta
 export default async function HistoryPage() {
   const { t, locale } = await getI18n();
   const displayMilestones = getHistoryRecord(locale);
+  const formatDate = (iso: string, includeDay = true) => new Intl.DateTimeFormat(
+    locale === "en" ? "en-GB" : locale,
+    { year: "numeric", month: "long", day: includeDay ? "numeric" : undefined, timeZone: "UTC" },
+  ).format(new Date(iso + "T00:00:00Z"));
+  const lastDate = displayMilestones[displayMilestones.length - 1].timelineDate;
+  const reviewed = formatDate(reviewedOn);
   const hodgeCorrection = displayMilestones.find(item => item.number === "28");
   return <SiteFrame className="site-shell history-shell primary-page" active="history">
     <PageIntro tone="navy" label={t("nav.primary.aiRecord")} title={t("history.title")}
       description={t("history.description")}
       actions={<><ActionLink variant="primary" href="#timeline">{t("history.action.timeline")} <span aria-hidden="true">↓</span></ActionLink><ActionLink variant="secondary" href="#lean-replay">{t("history.action.replay")} <span aria-hidden="true">→</span></ActionLink></>}
-      meta={<><span>{t("history.meta.range")}</span><span>{t("history.meta.milestones", { count: displayMilestones.length })}</span><span>{t("history.meta.updated")}</span></>} />
+      meta={<>
+        <span>{t("history.meta.range", { start: formatDate(displayMilestones[0].timelineDate, false), end: formatDate(lastDate, false) })}</span>
+        <span>{t("history.meta.milestones", { count: displayMilestones.length })}</span>
+        <span>{t("history.meta.updated", { date: reviewed })}</span>
+      </>} />
 
     <RecordHighlights items={displayMilestones} locale={locale} />
     <HistoryTimeline milestones={displayMilestones} />
@@ -59,7 +69,7 @@ export default async function HistoryPage() {
 
     <section className="history-replay" id="lean-replay" aria-labelledby="history-replay-title"><SectionHeading as="div" className="history-replay-heading"><div><p className="eyebrow">{t("history.replay.eyebrow")}</p><SectionTitle id="history-replay-title">{t("history.replay.title")}</SectionTitle></div><p>{t("history.replay.body")}</p></SectionHeading><div className="history-replay-grid"><Surface as="article"><span className="history-replay-index">{t("history.replay.openai.index")}</span><CardTitle>{t("history.replay.openai.title")}</CardTitle><p>{t("history.replay.openai.body")}</p><div className="history-replay-actions"><a href="https://github.com/openai/math/tree/1581d4cbdd69a0faf34b2089614fe2a814316a6a/lean" rel="noreferrer" target="_blank">{t("history.replay.openai.open")} <span aria-hidden="true">↗</span></a><Link href="/publications">{t("history.replay.openai.browse")} <span aria-hidden="true">→</span></Link></div></Surface><Surface as="article"><span className="history-replay-index">{t("history.replay.zeta.index")}</span><CardTitle>{t("history.replay.zeta.title")}</CardTitle><p>{t("history.replay.zeta.body")}</p><div className="history-replay-actions"><a href="https://github.com/anthropics/zeta-23-lean" rel="noreferrer" target="_blank">{t("history.replay.zeta.open")} <span aria-hidden="true">↗</span></a><Link href="/workbench?target=riemann-hypothesis#research-launcher">{t("history.replay.zeta.start")} <span aria-hidden="true">→</span></Link></div></Surface><Surface as="article"><span className="history-replay-index">{t("history.replay.owner.index")}</span><CardTitle>{t("history.replay.owner.title")}</CardTitle><p>{t("history.replay.owner.body")}</p><div className="history-replay-actions"><Link href="/workbench?target=riemann-hypothesis#research-launcher">{t("history.replay.owner.open")} <span aria-hidden="true">→</span></Link><Link href="/demo#verification-console">{t("history.replay.owner.inspect")} <span aria-hidden="true">→</span></Link></div></Surface></div></section>
 
-    <p className="history-update-note">{t("history.updateNote")}</p>
+    <p className="history-update-note">{t("history.updateNote", { reviewed, latest: formatDate(lastDate) })}</p>
 
     <section className="history-hodge" aria-labelledby="hodge-status-title">
       <SectionTitle id="hodge-status-title">{t("history.hodge.title")}</SectionTitle>

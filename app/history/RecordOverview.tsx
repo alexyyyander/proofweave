@@ -16,6 +16,7 @@ type Props = {
 export function RecordOverview({ records, active, locale, onSelect }: Props) {
   const zh = locale === "zh-CN";
   const year = active.timelineDate.slice(0, 4);
+  const years = [...new Set(records.map(record => record.timelineDate.slice(0, 4)))];
   const monthIndex = Number(active.timelineDate.slice(5, 7)) - 1;
   const months = Array.from({ length: 12 }, () => [] as HistoryMilestone[]);
   for (const entry of records) {
@@ -26,7 +27,7 @@ export function RecordOverview({ records, active, locale, onSelect }: Props) {
   const rank = { landmark: 0, major: 1, specialist: 2 };
   for (const month of months) month.sort((a, b) =>
     rank[a.impact ?? "specialist"] - rank[b.impact ?? "specialist"] ||
-    b.timelineDate.localeCompare(a.timelineDate) || a.number.localeCompare(b.number));
+    b.timelineDate.localeCompare(a.timelineDate) || Number(a.number) - Number(b.number));
   const ordered = months[monthIndex];
   const [page, setPage] = useState({ month: monthIndex, limit: 4 });
   const limit = page.month === monthIndex ? page.limit : 4;
@@ -36,7 +37,16 @@ export function RecordOverview({ records, active, locale, onSelect }: Props) {
 
   return <div className="record-overview">
     <div className="record-chart-head">
-      <CardTitle>{zh ? "每月记录数" : "Records by month"}</CardTitle><span>{year}</span>
+      <CardTitle>{zh ? "每月记录数" : "Records by month"}</CardTitle>
+      {years.length === 1 ? <span>{year}</span> : (
+        <div className="record-filters" role="group" aria-label={zh ? "选择年份" : "Choose a year"}>
+          {years.map(option => <Button key={option} type="button" aria-pressed={year === option}
+            onClick={() => {
+              const last = records.filter(record => record.timelineDate.startsWith(option + "-")).at(-1);
+              if (last && year !== option) onSelect(last.number);
+            }}>{option}</Button>)}
+        </div>
+      )}
     </div>
     <div className="record-months" role="group" aria-label={zh ? "选择月份" : "Choose a month"}>
       {months.map((month, index) => {
