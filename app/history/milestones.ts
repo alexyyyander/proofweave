@@ -4,6 +4,7 @@ import { october26Milestones } from "./october26";
 export const milestones: HistoryMilestone[] = [
   {
     number: "01",
+    datePrecision: "month",
     date: "JAN 2026",
     title: "Erdős Problem #728",
     system: "Aristotle",
@@ -20,6 +21,7 @@ export const milestones: HistoryMilestone[] = [
   },
   {
     number: "02",
+    datePrecision: "month",
     date: "MAR 2026",
     title: "Erdős Problem #650",
     system: "ChatGPT + Aristotle",
@@ -36,6 +38,7 @@ export const milestones: HistoryMilestone[] = [
   },
   {
     number: "03",
+    datePrecision: "month",
     date: "MAY 2026",
     title: "Erdős Problem #1196",
     system: "GPT-5.4 Pro + mathematicians",

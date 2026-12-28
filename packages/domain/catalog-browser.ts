@@ -12,7 +12,7 @@ export type CatalogQuery = Readonly<{
   sort: CatalogSort;
 }>;
 export type CatalogBrowseOptions = CatalogQuery & { kind: CatalogRecordKind; cursor?: string | null };
-export type CatalogPage = Readonly<{ records: readonly CatalogProblemSummary[]; nextCursor: string | null }>;
+export type CatalogPage = Readonly<{ records: readonly CatalogProblemSummary[]; nextCursor: string | null; snapshot?: CatalogMetadata }>;
 export type CatalogMetadata = Readonly<{
   total: number;
   bounded: number;

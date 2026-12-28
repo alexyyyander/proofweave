@@ -6,7 +6,10 @@ import { imageSize } from "image-size";
 import { createServer } from "node:http";
 import { once } from "node:events";
 import { Sandbox } from "e2b";
-import { readFile } from "node:fs/promises";
+import { mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
+import { createRequire } from "node:module";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import { assertReviewedRunnerNode } from "../services/lean-runner/runner-node-policy.mjs";
 
 test("Controller Docker and Render exports use the reviewed SDK and Node runtime", async () => {
@@ -61,6 +64,19 @@ test("Updated E2B SDK preserves private no-egress creation on the wire", async (
     server.closeAllConnections();
     await new Promise(resolve => server.close(resolve));
   }
+});
+
+test("E2B template archives can be created with the reviewed tar override", async (t) => {
+  const require = createRequire(import.meta.url);
+  const { create, list } = createRequire(require.resolve("e2b"))("tar");
+  const cwd = await mkdtemp(join(tmpdir(), "proofweave-e2b-archive-"));
+  t.after(() => rm(cwd, { recursive: true, force: true }));
+  await writeFile(join(cwd, "lean-toolchain"), "leanprover/lean4");
+  const file = join(cwd, "context.tar.gz");
+  await create({ cwd, file, gzip: true, follow: false, noDirRecurse: true }, ["lean-toolchain"]);
+  const entries = [];
+  await list({ file, onReadEntry: entry => entries.push(entry.path) });
+  assert.deepEqual(entries, ["lean-toolchain"]);
 });
 
 test("Zod rejects oversized collections before iterating attacker-controlled values", () => {
