@@ -7,6 +7,7 @@ import Link from "next/link";
 import { ExploreCatalog } from "./ExploreCatalog";
 import { getCatalogRepository } from "@/db/repositories/catalog";
 import { parseCatalogQuery } from "@/packages/domain/catalog-browser";
+import { loadResearchIndex } from "./load-research-index";
 import { getI18n } from "@/app/i18n/server";
 
 type SearchParams = Promise<Record<string, string | string[] | undefined>>;
@@ -27,16 +28,11 @@ export default async function ExplorePage({ searchParams }: { searchParams: Sear
 }
 
 async function ResearchResults({ searchParams }: { searchParams: SearchParams }) {
-  const { t } = await getI18n();
   const params = new URLSearchParams();
   for (const [key, value] of Object.entries(await searchParams)) {
     if (typeof value === "string") params.set(key, value);
   }
   const query = parseCatalogQuery(params);
-  const repository = getCatalogRepository();
-  const [page, metadata] = await Promise.all([
-    repository.browse({ ...query, kind: "frontier" }), repository.metadata("frontier"),
-  ]);
-
-  return <><p className="catalog-result-count">{t("explore.count", { total: metadata.total, subjects: metadata.subjects.length })}</p><ExploreCatalog key={JSON.stringify(query)} initialPage={page} metadata={metadata} initialQuery={query} /></>;
+  const { page, metadata } = await loadResearchIndex(getCatalogRepository(), query);
+  return <ExploreCatalog key={JSON.stringify(query)} initialPage={page} metadata={page.snapshot ? null : metadata} initialQuery={query} />;
 }
