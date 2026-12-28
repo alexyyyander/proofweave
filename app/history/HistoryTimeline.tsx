@@ -40,6 +40,7 @@ export type HistoryMilestone = {
   frontier?: boolean;
   boundary?: string;
   latest?: boolean;
+  highlight?: string;
   special?: "jacobian" | "openai-ten" | "riemann";
   shortTitle: string;
   shortTitleKey?: TranslationKey;
@@ -56,8 +57,12 @@ export function HistoryTimeline({ milestones: allRecords }: { milestones: Histor
   const [level, setLevel] = useState<Impact | "all">("all");
   const milestones = allRecords.filter(item => level === "all" || item.impact === level);
   const endDate = allRecords[allRecords.length - 1].timelineDate;
+  const startYear = allRecords[0].timelineDate.slice(0, 4);
+  const endYear = endDate.slice(0, 4);
+  const years = startYear === endYear ? startYear : `${startYear}–${endYear}`;
   const dateLabel = (item: HistoryMilestone) => formatMilestoneDate(item, locale);
   const [activeNumber, setActiveNumber] = useState(milestones.at(-1)?.number ?? milestones[0]?.number);
+  const activeRecord = milestones.find(item => item.number === activeNumber) ?? milestones[milestones.length - 1];
   const tabRefs = useRef<Array<HTMLButtonElement | null>>([]);
   const viewportRef = useRef<HTMLDivElement>(null);
   const [zoom, setZoom] = useState(1);
@@ -179,7 +184,7 @@ export function HistoryTimeline({ milestones: allRecords }: { milestones: Histor
       <SectionHeading as="div" className="history-timeline-heading">
         <div>
           <p className="eyebrow">{t("history.timeline.eyebrow", { count: milestones.length })}</p>
-          <SectionTitle id="timeline-title">{t("history.timeline.title")}</SectionTitle>
+          <SectionTitle id="timeline-title">{t("history.timeline.title", { years })}</SectionTitle>
         </div>
         <p>{t("history.timeline.instructions")}</p>
       </SectionHeading>
@@ -205,7 +210,7 @@ export function HistoryTimeline({ milestones: allRecords }: { milestones: Histor
           })}
         </div>
       </div>
-      <RecordOverview key={level} records={milestones} active={milestones.find(item => item.number === activeNumber) ?? milestones[milestones.length - 1]} locale={locale} onSelect={selectRecord} />
+      <RecordOverview key={level + "-" + activeRecord.timelineDate.slice(0, 4)} records={milestones} active={activeRecord} locale={locale} onSelect={selectRecord} />
       <details className="record-detailed" onToggle={event => {
         if (!event.currentTarget.open) return;
         const viewport = viewportRef.current;
@@ -258,7 +263,7 @@ export function HistoryTimeline({ milestones: allRecords }: { milestones: Histor
         }}
         onScroll={(event) => { centerRef.current = (event.currentTarget.scrollLeft + event.currentTarget.clientWidth / 2) / canvasWidth; }}
       >
-        <div className="history-time-visual" role="tablist" aria-label={t("history.timeline.tablistAria")} style={{ width: `${canvasWidth}px`, "--timeline-axis-y": `${84 + nodeClearance + aboveTracks * 80}px`, "--timeline-node-clearance": `${nodeClearance}px`, height: `${168 + 2 * nodeClearance + (aboveTracks + belowTracks) * 80}px` } as CSSProperties}>
+        <div className="history-time-visual" role="tablist" aria-label={t("history.timeline.tablistAria", { years })} style={{ width: `${canvasWidth}px`, "--timeline-axis-y": `${84 + nodeClearance + aboveTracks * 80}px`, "--timeline-node-clearance": `${nodeClearance}px`, height: `${168 + 2 * nodeClearance + (aboveTracks + belowTracks) * 80}px` } as CSSProperties}>
           <div className="history-time-axis" aria-hidden="true">{timelineTicks(zoom, locale, endDate).map(({ label, date }) => <span key={date} style={{ left: `${axisPosition(date, milestones, endDate)}%` }}>{label}</span>)}</div>
           {layout.map(({ item, timelineTrack, timelineNodeOffset }, index) => {
               const isActive = item.number === activeNumber;

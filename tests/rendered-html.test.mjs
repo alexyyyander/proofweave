@@ -1510,14 +1510,22 @@ test("keeps the public directory separate from the personal workspace", async ()
 });
 
 test("publishes a sourced AI mathematics record without flattening evidence states", async () => {
+  const { reviewedOn, records } = JSON.parse(await readFile(new URL("app/history/recent-records.json", repositoryRoot), "utf8"));
+  const count = 99 + records.length;
+  const landmarks = 11 + records.filter(item => item.impact === "landmark").length;
+  const latest = [...records].sort((a, b) => a.date.localeCompare(b.date) || Number(a.number) - Number(b.number)).at(-1);
+  const date = iso => new Intl.DateTimeFormat("en-GB", {
+    year: "numeric", month: "long", day: "numeric", timeZone: "UTC",
+  }).format(new Date(iso + "T00:00:00Z"));
+  const years = latest.date.startsWith("2026-") ? "2026" : "2026–" + latest.date.slice(0, 4);
   const response = await render("/history");
   assert.equal(response.status, 200);
   const html = await response.text();
 
   assert.match(html, /one accelerating frontier/i);
-  assert.match(html, /Follow the record across 2026/i);
+  assert.ok(html.includes(`Follow the record across ${years}`));
   assert.match(html, /Records by month/i);
-  assert.match(html, /Browse all 11 landmarks/i);
+  assert.ok(html.includes(`Browse all ${landmarks} landmarks`));
   for (const month of ["01", "03", "05"]) {
     assert.match(html, new RegExp(`<time datetime="2026-${month}">2026-${month}</time>`, "i"));
     assert.doesNotMatch(html, new RegExp(`<time dateTime="2026-${month}-15"`, "i"));
@@ -1530,9 +1538,9 @@ test("publishes a sourced AI mathematics record without flattening evidence stat
   assert.match(html, /id="history-zoom"[^>]*type="range"[^>]*min="1"[^>]*max="32"/i);
   assert.match(html, /Recent days/i);
   assert.match(html, /Default spacing/i);
-  assert.match(html, /99 dated records/i);
+  assert.ok(html.includes(`${count} dated records`));
   assert.match(html, /role="tablist"/i);
-  assert.match(html, /AI mathematics milestones from January to December 2026/i);
+  assert.ok(html.includes(`AI mathematics milestones in ${years}`));
   assert.match(html, /role="tab"/i);
   assert.match(html, /aria-selected="true"/i);
   assert.match(html, /role="tabpanel"/i);
@@ -1559,8 +1567,8 @@ test("publishes a sourced AI mathematics record without flattening evidence stat
   assert.match(html, /openai\.com\/index\/model-disproves-discrete-geometry-conjecture/i);
   assert.match(html, /mathoverflow\.net\/questions\/130777/i);
   assert.doesNotMatch(html, /peer-reviewed Jacobian counterexample/i);
-  assert.match(html, /Updated 2 December 2026/i);
-  assert.match(html, /Latest source review: 2 December 2026/i);
+  assert.ok(html.includes(`Updated ${date(reviewedOn)}`));
+  assert.ok(html.includes(`Latest event on ${date(latest.date)}`));
   assert.match(html, /arxiv\.org\/abs\/2608\.19068/i);
   assert.match(html, /No generative-AI contribution is disclosed/i);
   assert.match(html, /arxiv\.org\/abs\/2608\.19301/i);
@@ -1597,14 +1605,31 @@ test("publishes a sourced AI mathematics record without flattening evidence stat
   assert.match(html, /7ef5c0cc5ca4b0e072b7a050fca09ab24bc6fa3a\/lean\/docs\/378.md/i);
   assert.match(html, /7ef5c0cc5ca4b0e072b7a050fca09ab24bc6fa3a\/lean\/docs\/079.md/i);
   assert.match(html, /href="\/publications"/i);
-  assert.equal((html.match(/role="tab"/g) ?? []).length, 99);
-  assert.match(html, /Alpöge and Claude’s proof of the Riemann hypothesis/);
+  assert.equal((html.match(/role="tab"/g) ?? []).length, count);
+  assert.match(html, /The Riemann hypothesis and Dirichlet GRH/);
+  assert.match(html, /Full Birch and Swinnerton-Dyer formula over number fields/);
+  assert.match(html, /The real quadratic case remains outside that formalization/);
+  assert.match(html, /They do not certify the later number-field coefficient formula/);
   assert.match(html, /Unchecked by submitter/);
   assert.match(html, /How ratings work/);
-  assert.match(html, /href="#history-panel-54"/);
-  const newestPosition = html.match(/id="history-tab-99"[^>]*style="[^"]*left:([\d.]+)%/);
-  assert.ok(newestPosition, "The December record must have a timeline position");
-  assert.ok(Number(newestPosition[1]) >= 2 && Number(newestPosition[1]) <= 98, "December records must remain inside the timeline");
+  assert.match(html, /id="history-panel-54"/);
+  const zhResponse = await render("/zh-CN/history", { headers: { cookie: "pw_locale=zh-CN" } });
+  assert.equal(zhResponse.status, 200);
+  const zh = await zhResponse.text();
+  assert.ok(zh.includes(`${count} 条记录`));
+  assert.match(zh, /数域上阿贝尔簇的完整 BSD 公式/);
+  assert.match(zh, /仍待证明的猜想及与文献的差异另列/);
+  for (const output of [html, zh]) {
+    assert.equal((output.match(/class="record-feature"/g) ?? []).length, 3);
+    const ids = [...output.matchAll(/id="history-panel-(\d+)"/g)].map(match => match[1]);
+    assert.equal(ids.length, count);
+    assert.equal(new Set(ids).size, count);
+    for (const row of records) assert.ok(ids.includes(row.number));
+    for (const match of output.matchAll(/href="#history-panel-(\d+)"/g)) assert.ok(ids.includes(match[1]));
+  }
+  const newestPosition = html.match(new RegExp(`id="history-tab-${latest.number}"[^>]*style="[^"]*left:([0-9.]+)%`));
+  assert.ok(newestPosition, "The latest record must have a timeline position");
+  assert.ok(Number(newestPosition[1]) >= 2 && Number(newestPosition[1]) <= 98, "The latest record must remain inside the timeline");
 });
 
 test("keeps public verification and contribution records outside personal workspace chrome", async () => {
