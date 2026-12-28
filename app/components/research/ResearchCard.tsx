@@ -56,8 +56,9 @@ export const englishResearchCardCopy: ResearchCardCopy = {
   },
 };
 
-export function ResearchCard({ project, copy, variant = "detail" }: {
+export function ResearchCard({ project, copy, variant = "detail", readOnly = false }: {
   project: CatalogProblemSummary;
+  readOnly?: boolean;
   variant?: "summary" | "detail";
   copy: ResearchCardCopy;
 }) {
@@ -66,14 +67,14 @@ export function ResearchCard({ project, copy, variant = "detail" }: {
     <CardTitle>{project.title}</CardTitle><p>{project.informalStatement}</p><StatusStack statuses={project.displayStatuses} compact labels={copy.statuses} ariaLabel={copy.verificationStates} />
     <div className="card-footer"><span>{project.source.revisionTag}</span><Link href={"/explore/" + project.slug}>{copy.viewOpportunity} <span aria-hidden="true">→</span></Link></div>
   </Surface>;
-  const canStart = project.proofState === "admitted";
+  const canStart = !readOnly && project.proofState === "admitted";
   return <Surface as="article" className="research-result-card">
     <div className="research-result-card-top"><div className="subject-row">{project.subjects.map((subject) => <Badge className="subject-chip" key={subject.slug}>MSC {subject.amsCode} · {subject.name}</Badge>)}</div><Badge className="record-chip">{workLabel(project, copy)}</Badge></div>
     <Link className="research-result-title" href={`/explore/${project.slug}`}><CardTitle>{project.title}</CardTitle></Link>
     <p className="research-result-statement">{project.informalStatement}</p>
     <FieldList className="research-result-signals"><Field label={copy.nextAction}>{neededNow(project, copy)}</Field><Field label={copy.scope}>{scopeLabel(project, copy)}</Field><Field label={copy.source}>{project.source.upstreamName} · {project.source.revisionTag}</Field></FieldList>
     <div className="research-result-verification"><span>{copy.publicRecord}</span><StatusStack statuses={project.displayStatuses} compact labels={copy.statuses} ariaLabel={copy.verificationStates} /></div>
-    <footer className="research-result-footer"><code>{project.declaration.qualifiedName}</code><div>{canStart && <ActionLink className="button button-primary" href={`/workbench?target=${encodeURIComponent(project.slug)}#research-launcher`}>{copy.startInWorkspace}</ActionLink>}<ActionLink className={canStart ? "button button-secondary" : "button button-primary"} href={`/explore/${project.slug}`}>{canStart ? copy.openRecord : copy.inspectProof}<span aria-hidden="true">→</span></ActionLink></div></footer>
+    <footer className="research-result-footer"><code>{project.declaration.qualifiedName}</code><div>{canStart && <ActionLink className="button button-primary" href={`/workbench?target=${encodeURIComponent(project.slug)}#research-launcher`}>{copy.startInWorkspace}</ActionLink>}<ActionLink className={canStart ? "button button-secondary" : "button button-primary"} href={`/explore/${project.slug}`}>{project.proofState === "admitted" ? copy.openRecord : copy.inspectProof}<span aria-hidden="true">→</span></ActionLink></div></footer>
   </Surface>;
 }
 

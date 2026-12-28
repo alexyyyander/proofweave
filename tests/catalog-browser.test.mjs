@@ -7,6 +7,7 @@ import { catalogPageStatement, catalogSearchExpression, InvalidCatalogCursor, re
 import { parseCatalogQuery } from "../packages/domain/catalog-browser.ts";
 
 import { backfillCatalogBrowseBatch } from "../services/catalog/backfill.ts";
+import { browseSnapshot } from "../services/catalog/public-snapshot.ts";
 import { verifyCatalogBrowse } from "../scripts/backfill-catalog-browse.mjs";
 
 const database = new LibsqlD1Database(createClient({ url: ":memory:" }));
@@ -46,6 +47,30 @@ test("migration and bounded backfill cover public records, FTS documents, and ex
   const result = await readCatalogPage(database, defaults);
   assert.equal(result.ids.length, 10);
   assert.ok(result.nextCursor);
+});
+
+test("public snapshots match SQL metadata, filters, prefix searches and every cursor", async () => {
+  const metadata = await readCatalogMetadata(database, "frontier");
+  assert.deepEqual(browseSnapshot(defaults).snapshot, metadata);
+  const filters = [
+    {}, ...metadata.subjects.map(({ slug }) => ({ subject: slug })),
+    ...["Navier", "Erdos", "P vs", "P versus", "MSC", "Nat.add", "5", "!!!", "notacatalogtarget"].map(q => ({ q })),
+    ...["advance", "formalize", "verified"].map(opportunity => ({ opportunity })),
+    ...["bounded", "long-horizon"].map(scope => ({ scope })),
+  ];
+  for (const sort of ["recommended", "title", "subject"]) {
+    for (const filter of filters) {
+      let cursor = null;
+      do {
+        const options = { ...defaults, sort, ...filter, cursor };
+        const expected = await readCatalogPage(database, options);
+        const actual = browseSnapshot(options);
+        assert.deepEqual(actual.records.map(record => record.id), expected.ids, JSON.stringify(options));
+        assert.equal(actual.nextCursor, expected.nextCursor);
+        cursor = expected.nextCursor;
+      } while (cursor);
+    }
+  }
 });
 
 test("bounded backfill can be restarted without duplicating documents or counters", async () => {

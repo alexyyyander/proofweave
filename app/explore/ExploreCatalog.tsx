@@ -29,7 +29,7 @@ export type ExploreCatalogProblem = CatalogProblemSummary;
 
 type PageRequest = { criteria: CatalogQuery; cursor: string | null; previous: (string | null)[] };
 
-export function ExploreCatalog({ initialPage, metadata, initialQuery }: {
+export function ExploreCatalog({ initialPage, metadata: liveMetadata, initialQuery }: {
   initialPage: CatalogPage; metadata: CatalogMetadata | null; initialQuery: CatalogQuery;
 }) {
   const { t, locale } = useI18n();
@@ -37,6 +37,7 @@ export function ExploreCatalog({ initialPage, metadata, initialQuery }: {
   const [criteria, setCriteria] = useState(initialQuery);
   const { opportunity: opportunityFilter, scope: scopeFilter, subject: subjectFilter, q: query, sort } = criteria;
   const [page, setPage] = useState(initialPage);
+  const metadata = page.snapshot ?? liveMetadata;
   const [pageCursor, setPageCursor] = useState<string | null>(null);
   const [previous, setPrevious] = useState<(string | null)[]>([]);
   const [pending, setPending] = useState(false);
@@ -108,7 +109,8 @@ export function ExploreCatalog({ initialPage, metadata, initialQuery }: {
     };
   }, []);
 
-  const retrySearch = metadata ? "" : catalogQueryParams(criteria).toString();
+  const retrySearch = catalogQueryParams(criteria).toString();
+  const retryUrl = pathForLocale("/explore", locale) + (retrySearch ? "?" + retrySearch : "");
   const activeFilterCount = Number(opportunityFilter !== "all") + Number(scopeFilter !== "all") + Number(subjectFilter !== "all");
 
   function resetResults() {
@@ -125,6 +127,10 @@ export function ExploreCatalog({ initialPage, metadata, initialQuery }: {
       <p>{t("explore.index.body")}</p>
     </SectionHeading>
 
+    {metadata && <p className="catalog-result-count">{t("explore.count", { total: metadata.total, subjects: metadata.subjects.length })}</p>}
+    {page.snapshot && <p className="catalog-result-count" role="status">
+      {t("explore.snapshot")}{" "}<a href={retryUrl}>{t("explore.retryLive")}</a>
+    </p>}
     <div className="research-index-toolbar" aria-label={t("explore.controlsAria")}>
       <label className="research-index-search">
         <span>{t("explore.search.label")}</span>
@@ -142,7 +148,7 @@ export function ExploreCatalog({ initialPage, metadata, initialQuery }: {
       <div><span>{t("explore.summary.verified")}</span><strong>{metadata.opportunities.verified}</strong><small>{t("explore.summary.verifiedNote")}</small></div>
     </div> : <p className="catalog-result-count" role="status">
       {t("explore.error.metadata")}{" "}
-      <a href={pathForLocale("/explore", locale) + (retrySearch ? "?" + retrySearch : "")}>{t("explore.error.retry")}</a>
+      <a href={retryUrl}>{t("explore.error.retry")}</a>
     </p>}
 
     <div className="research-index-layout">
@@ -150,7 +156,7 @@ export function ExploreCatalog({ initialPage, metadata, initialQuery }: {
         <div className="research-filter-heading"><span>{t("explore.filters.title")}</span><strong>{pending ? t("explore.filters.updating") : t("explore.filters.page", { page: previous.length + 1 })}</strong></div>
         <fieldset><legend>{t("explore.filters.contribution")}</legend>{opportunityFilters.map((item) => <Button aria-pressed={opportunityFilter === item.id} className={opportunityFilter === item.id ? "is-active" : ""} key={item.id} onClick={() => updateFilter("opportunity", item.id)} type="button">{t(item.labelKey)}{metadata && <span>{item.id === "all" ? metadata.total : metadata.opportunities[item.id]}</span>}</Button>)}</fieldset>
         <fieldset><legend>{t("explore.filters.scope")}</legend>{scopeFilters.map((item) => <Button aria-pressed={scopeFilter === item.id} className={scopeFilter === item.id ? "is-active" : ""} key={item.id} onClick={() => updateFilter("scope", item.id)} type="button">{t(item.labelKey)}</Button>)}</fieldset>
-        {(metadata || subjectFilter !== "all") && <label className="research-subject-select"><span>{t("explore.filters.subject")}</span><Select value={subjectFilter} onChange={(event) => updateFilter("subject", event.target.value)}><option value="all">{t("explore.filter.allSubjects")}</option>{!metadata && <option value={subjectFilter}>{subjectFilter}</option>}{metadata?.subjects.map((subject) => <option value={subject.slug} key={subject.slug}>MSC {subject.amsCode} · {subject.name}</option>)}</Select></label>}
+        {(metadata || subjectFilter !== "all") && <label className="research-subject-select"><span>{t("explore.filters.subject")}</span><Select value={subjectFilter} onChange={(event) => updateFilter("subject", event.target.value)}><option value="all">{t("explore.filter.allSubjects")}</option>{subjectFilter !== "all" && !metadata?.subjects.some(s => s.slug === subjectFilter) && <option value={subjectFilter}>{subjectFilter}</option>}{metadata?.subjects.map((subject) => <option value={subject.slug} key={subject.slug}>MSC {subject.amsCode} · {subject.name}</option>)}</Select></label>}
         <div className="research-filter-note"><strong>{t("explore.boundary.title")}</strong><p>{t("explore.boundary.body")}</p></div>
       </aside>
 
@@ -158,7 +164,7 @@ export function ExploreCatalog({ initialPage, metadata, initialQuery }: {
         <div className="research-results-meta" aria-live="polite"><span>{pending ? t("explore.results.updating") : error ? t("explore.results.unavailable") : t("explore.results.page", { page: previous.length + 1, count: page.records.length })}</span>{(query || activeFilterCount > 0) && <Button onClick={resetResults} type="button">{t("explore.results.clear")}</Button>}</div>
         {error && <EmptyState as="div" className="catalog-empty"><strong>{t("explore.error.title")}</strong><p>{t("explore.error.body")}</p><Button className="button button-secondary" disabled={pending} onClick={() => void requestPage(failedRequest.current)} type="button">{t("explore.error.retry")}</Button><Button onClick={resetResults} type="button">{t("explore.error.restart")}</Button></EmptyState>}
         {!error && !pending && page.records.length === 0 && <EmptyState as="div" className="catalog-empty"><strong>{t("explore.empty.title")}</strong><p>{t("explore.empty.body")}</p><Button className="button button-secondary" onClick={resetResults} type="button">{t("explore.empty.reset")}</Button></EmptyState>}
-        {!error && <div className="research-result-list">{page.records.map((project) => <ResearchCard project={project} copy={cardCopy} key={project.slug} />)}</div>}
+        {!error && <div className="research-result-list">{page.records.map((project) => <ResearchCard project={project} readOnly={!!page.snapshot} copy={cardCopy} key={project.slug} />)}</div>}
         <nav className="research-results-more" aria-label={t("explore.paginationAria")}>
           <Button className="button button-secondary" disabled={pending || error || previous.length === 0} onClick={() => void requestPage({ criteria, cursor: previous[previous.length - 1], previous: previous.slice(0, -1) })} type="button">{t("explore.pagination.previous")}</Button>
           <Button className="button button-secondary" disabled={pending || error || !page.nextCursor} onClick={() => void requestPage({ criteria, cursor: page.nextCursor, previous: [...previous, pageCursor] })} type="button">{t("explore.pagination.next")}</Button>

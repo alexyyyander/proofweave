@@ -18,7 +18,7 @@ function queryIdentity(options: CatalogBrowseOptions) {
   return JSON.stringify([options.kind, options.q, options.opportunity, options.scope, options.subject, options.sort]);
 }
 
-function readCursor(options: CatalogBrowseOptions): Cursor | null {
+export function readCursor(options: CatalogBrowseOptions): Cursor | null {
   if (!options.cursor) return null;
   try {
     if (options.cursor.length > 6000) throw new Error();
@@ -93,6 +93,10 @@ export function catalogPageStatement(options: CatalogBrowseOptions) {
 export async function readCatalogPage(database: Database, options: CatalogBrowseOptions) {
   const statement = catalogPageStatement(options);
   const { results = [] } = await database.prepare(statement.sql).bind(...statement.bindings).all<BrowseRow>();
+  return catalogPageWindow(options, results);
+}
+
+export function catalogPageWindow(options: CatalogBrowseOptions, results: BrowseRow[]) {
   const rows = results.slice(0, catalogPageSize);
   const last = rows.at(-1);
   return {
