@@ -1,5 +1,5 @@
 {
-  "reviewedOn": "2026-12-27",
+  "reviewedOn": "2026-12-28",
   "records": [
     {
       "number": "100",
@@ -610,24 +610,31 @@
         "zh": "算术几何"
       },
       "title": {
-        "en": "A formalization of Deligne’s absolute Hodge conjecture",
-        "zh": "Deligne 绝对霍奇猜想的形式化"
+        "en": "Conditional Lean deductions for Deligne’s absolute Hodge conjecture",
+        "zh": "Deligne 绝对霍奇猜想的 Lean 条件推导"
       },
       "contribution": {
-        "en": "Dave Goel reports directing Claude, ChatGPT and Gemini and releasing a Lean formalization with version 2.",
-        "zh": "Dave Goel 披露由他指导 Claude、ChatGPT 与 Gemini，并在第二版发布 Lean 形式化。"
+        "en": "Dave Goel directed Claude, ChatGPT and Gemini. He released Lean files with v2 and specified their scope in the v3 repository notes.",
+        "zh": "Dave Goel 指导 Claude、ChatGPT 和 Gemini 开展研究，在第二版中发布 Lean 文件，并在第三版仓库说明中界定了形式化范围。"
       },
       "scope": {
-        "en": "The manuscript treats conjugation of rational Hodge classes in algebraic de Rham cohomology with 2-adic compatibility. Compatibility at odd primes remains open in this account. The statement does not provide algebraic cycles for arbitrary Hodge classes.",
-        "zh": "论文讨论有理霍奇类在代数 de Rham 上同调中的共轭，给出与 2 进实现的相容性。文中仍留下奇素数情形。该结论没有为任意霍奇类构造代数循环。"
+        "en": "The paper claims compatibility of de Rham conjugation with the 2-adic realization. Odd primes remain open. Goel reports 9 unconditional and 21 conditional Lean declarations. All five main deductions rely on geometric inputs still outside Lean. Hexagon links a Palomar check of a single sampling threshold for 2-adic rationality in Step 3 of Theorem 4.1. It does not cover the geometric construction or the absolute Hodge conjecture.",
+        "zh": "论文声称代数 de Rham 上同调中的共轭与 2 进实现相容，奇素数情形仍未解决。作者将 30 条 Lean 声明分为 9 条无条件结果和 21 条条件推导。五项主要推导都依赖尚未形式化的几何步骤。Hexagon 所列的 Palomar 核查仅覆盖定理 4.1 第三步中判断 2 进整数是否为有理数的采样阈值，不涵盖几何构造或绝对霍奇猜想本身。"
       },
       "evidence": {
-        "en": "Author-reported formalization",
-        "zh": "作者报告已形式化"
+        "en": "Partial formalization · one lemma checked externally",
+        "zh": "部分形式化 · 一条辅助命题获外部核查"
       },
       "tone": "formal",
       "sources": [
-        "https://hexagonmath.org/2612.01812v2"
+        "https://hexagonmath.org/2612.01812v2",
+        "https://github.com/david44hello/paper_deligne-absolute-hodge-conjecture/blob/b0c706f1fcc0ee64f82f31828de2fc7b57bd26f6/README.md#lean-4-verification",
+        "https://github.com/david44hello/paper_deligne-absolute-hodge-conjecture/blob/6d2ac3a014ac447c137fde849d8ad34a2911102e/lean/AbsoluteHodge/Paper/Statements.lean#L363-L384",
+        "https://github.com/david44hello/paper_deligne-absolute-hodge-conjecture/blob/6d2ac3a014ac447c137fde849d8ad34a2911102e/lean/AbsoluteHodge/Defs/Inputs.lean#L25",
+        "https://hexagonmath.org/2612.01812v3",
+        "https://github.com/david44hello/paper_deligne-absolute-hodge-conjecture/blob/1dd44b33c9a477fc1be6712ff792be487a2ea05f/lean/RegistryChallenge.lean#L9-L32",
+        "https://github.com/david44hello/paper_deligne-absolute-hodge-conjecture/blob/1dd44b33c9a477fc1be6712ff792be487a2ea05f/lean/RegistrySolution.lean#L370-L386",
+        "https://palomar-registry.org/entry?id=PALOMAR-2026-12-18-000023&version=1"
       ]
     },
     {
@@ -708,8 +715,8 @@
         "zh": "Andrew Sutherland 整理标识符，并对证明做了 12 处修改，保留原有命题。"
       },
       "scope": {
-        "en": "The readable edition covers 41 statements with 59 theorems. All 448 file checks and 50 full dependency replays passed. Interpreting the formal definitions remains a separate mathematical task.",
-        "zh": "可读版用 59 个定理覆盖 41 条命题。448 项文件检查和 50 次完整依赖重放均通过。形式定义是否准确表达原问题仍需数学判断。"
+        "en": "The 41 announced statements map to 59 theorems. All 448 file checks and 50 full dependency replays passed. Sutherland separately extracted 60 further statements from the source. All 480 checks passed, three after rerunning the comparator with single-threaded nanoda. These checks leave the intended mathematical meaning of the formal statements open to review.",
+        "zh": "41 条公开命题对应 59 个定理，448 项文件检查和 50 次完整依赖重放均通过。Sutherland 另从源码中提取了 60 条命题，480 项检查全部通过，其中 3 项将 nanoda 调为单线程后重跑比较器才通过。形式命题是否符合原数学意图仍需另行判断。"
       },
       "evidence": {
         "en": "External formal verification",
@@ -718,11 +725,12 @@
       "tone": "formal",
       "sources": [
         "https://math.mit.edu/~drew/alpoge-anon-claude/",
-        "https://github.com/AndrewVSutherland/alpoge-anon-claude/blob/d4095ece07abc1a29b3b774a14932f72dc158b13/README.md"
+        "https://github.com/AndrewVSutherland/alpoge-anon-claude/blob/d4095ece07abc1a29b3b774a14932f72dc158b13/README.md",
+        "https://math.mit.edu/~drew/alpoge-anon-claude/further/index.html"
       ],
       "highlight": {
-        "en": "Alpöge, an anonymous collaborator and Claude released proofs spanning abc, Vojta and the extended Riemann hypothesis. All 448 checks on the readable edition passed.",
-        "zh": "Alpöge、匿名合作者和 Claude 发布的证明涉及 abc、Vojta 和扩展黎曼猜想等问题。可读版通过全部 448 项文件检查。"
+        "en": "Alpöge, an anonymous collaborator and Claude released proofs spanning abc, Vojta and the extended Riemann hypothesis. All 448 checks on the 41 announced statements passed.",
+        "zh": "Alpöge、匿名合作者和 Claude 发布的证明涉及 abc、Vojta 和扩展黎曼猜想等问题。针对 41 条公开命题的 448 项文件检查全部通过。"
       }
     },
     {
@@ -1178,11 +1186,7 @@
         "https://github.com/openai/math/blob/0364b3e06d1c3b91010358658966a9ae79491f15/history.md#december-25-2026",
         "https://github.com/openai/math/blob/0364b3e06d1c3b91010358658966a9ae79491f15/lean/OAI/AlgebraicGeometry/AbelianVariety/BirchSwinnertonDyer.lean",
         "https://github.com/openai/math/pull/11"
-      ],
-      "highlight": {
-        "en": "OpenAI’s December 25 manuscripts give the rank and leading coefficient for abelian varieties. The independent replay of the earlier rank result covered different statements.",
-        "zh": "OpenAI 署期 12 月 25 日的论文给出了秩与首项系数。此前独立重放覆盖的是 12 月 19 日的另一组命题。"
-      }
+      ]
     },
     {
       "number": "139",
@@ -1246,6 +1250,146 @@
         "https://github.com/openai/math/blob/0364b3e06d1c3b91010358658966a9ae79491f15/lean/OAI/NumberTheory/BirchSwinnertonDyer/KatoMainConjecture.lean",
         "https://github.com/openai/math/pull/11"
       ]
+    },
+    {
+      "number": "141",
+      "date": "2026-12-09",
+      "impact": "major",
+      "subject": {
+        "en": "Analysis of Boolean functions",
+        "zh": "布尔函数分析"
+      },
+      "title": {
+        "en": "Symmetric q-stability for balanced functions on the cube",
+        "zh": "离散立方体上平衡函数的对称 q 稳定性"
+      },
+      "contribution": {
+        "en": "Javanmard, Mirrokni and Woodruff directed the proof and used Gemini and multi-agent tools for the mathematics, certificates and Lean formalization. They posted the paper on December 7 and released the Lean files on December 9.",
+        "zh": "Javanmard、Mirrokni 和 Woodruff 主导证明，使用 Gemini 和多智能体工具辅助推导、生成证书和编写 Lean 证明。论文于 12 月 7 日提交，Lean 正式版于 12 月 9 日发布。"
+      },
+      "scope": {
+        "en": "For balanced functions with values in [0, 1], the bounds at q = 1/2 and q = 9 extend by interpolation to the interval between them. The limit at q = 1 gives the balanced Courtade–Kumar inequality. For 0 < |ρ| < 1, only a single coordinate or its complement attains equality in the endpoint bounds.",
+        "zh": "对取值在 [0, 1] 内的平衡函数，作者先证明 q = 1/2 和 q = 9 两端的界，再用插值覆盖中间范围。取 q 趋于 1 的极限得到平衡情形的 Courtade–Kumar 不等式。当 0 < |ρ| < 1 时，两个端点都只有单个坐标对应的布尔函数或其取反能取等号。"
+      },
+      "evidence": {
+        "en": "Author formalization",
+        "zh": "作者形式化"
+      },
+      "tone": "formal",
+      "sources": [
+        "https://arxiv.org/abs/2612.11578v2",
+        "https://github.com/google-research/symmetric-q-stability-lean/releases/tag/v1.0.0",
+        "https://github.com/google-research/symmetric-q-stability-lean/blob/d891d0d792fccc54fb9d4cd7a61ac6756678141d/README.md",
+        "https://github.com/google-research/symmetric-q-stability-lean/blob/d891d0d792fccc54fb9d4cd7a61ac6756678141d/browse/YuQ9/Spec.lean"
+      ]
+    },
+    {
+      "number": "142",
+      "date": "2026-12-27",
+      "impact": "major",
+      "subject": {
+        "en": "Arithmetic geometry",
+        "zh": "算术几何"
+      },
+      "title": {
+        "en": "Independent checks of OpenAI’s full BSD release",
+        "zh": "OpenAI 完整 BSD 公式及相关命题的独立复核进度"
+      },
+      "contribution": {
+        "en": "Andrew Sutherland checked the Lean exports from OpenAI’s family 387 on isolated machines. These checks concern the formal statements. They leave the comparison with the papers to readers.",
+        "zh": "Andrew Sutherland 在隔离机器上复核 OpenAI 第 387 组的 Lean 导出文件。检查针对形式命题，命题与论文表述是否一致仍需另行核对。"
+      },
+      "scope": {
+        "en": "At 17:27 UTC on December 27, 70 of 88 checks had passed. The elliptic curve Riemann hypothesis over ℚ and monodromy independence each passed all eight. The original logs’ FAILED verdict counts two checkers that declined the input in Lean 4.36. Their 4.37.0-rc2 versions passed. NumberFieldBSD stood at six of eight. A memory guard stopped Lean paranoid for a separate rerun. Its result and the comparator result were still pending.",
+        "zh": "截至 12 月 27 日 17:27 UTC，88 项检查通过 70 项。有理数域上椭圆曲线的黎曼猜想和连通单值群对 ℓ 的独立性均通过全部 8 项。旧日志末尾的 FAILED 计入了 Lean 4.36 中两款检查器因不支持输入而跳过的检查，4.37.0-rc2 版本已通过。数域完整 BSD 主命题通过 6 项。内存保护程序中止了 Lean paranoid，改为单独重跑。它和 comparator 的结果仍待公布。"
+      },
+      "evidence": {
+        "en": "Partial external verification",
+        "zh": "第三方复核进行中"
+      },
+      "tone": "reviewed",
+      "sources": [
+        "https://math.mit.edu/~drew/full-bsd/",
+        "https://math.mit.edu/~drew/full-bsd/record/check-nfbsd/timeline.txt",
+        "https://math.mit.edu/~drew/full-bsd/record/check-erh/timeline.txt",
+        "https://math.mit.edu/~drew/full-bsd/record/check-mono/timeline.txt",
+        "https://math.mit.edu/~drew/full-bsd/record/check-p-nfbsd/timeline.txt",
+        "https://github.com/openai/math/blob/0364b3e06d1c3b91010358658966a9ae79491f15/lean/docs/387.md"
+      ],
+      "highlight": {
+        "en": "Two of the 11 targets passed all eight checks by 17:27 UTC. The full BSD formula over number fields still had two checks pending.",
+        "zh": "截至 17:27 UTC，11 个目标中有两个通过全部 8 项检查。数域完整 BSD 公式仍有两项待确认。"
+      }
+    },
+    {
+      "number": "143",
+      "date": "2026-12-01",
+      "impact": "specialist",
+      "subject": {
+        "en": "Mathematical logic",
+        "zh": "数理逻辑"
+      },
+      "title": {
+        "en": "A HOL4 proof of relative consistency for con-leche",
+        "zh": "用 HOL4 证明 con-leche 检查器的相对一致性"
+      },
+      "contribution": {
+        "en": "Andrew Sutherland directed Claude and GPT agents in translating the con-leche definitions and adapting its Lean proof to HOL4. His team reports that all four stages passed on two systems.",
+        "zh": "Andrew Sutherland 指导 Claude 和 GPT 智能体翻译 con-leche 的定义，并把原有 Lean 证明移植到 HOL4。团队公布了两套环境的日志，四个阶段均通过。"
+      },
+      "scope": {
+        "en": "Assuming a model of the specified set theory, no stream of parsed declarations accepted by checkDecls in verified mode contains a constant of type False. The correspondence between the HOL4 definitions and Lean still needs scrutiny. The parser, compiled binary and Lean’s own kernel lie outside the theorem.",
+        "zh": "假定存在满足指定集合论公理的模型，checkDecls 在验证模式下接受的已解析声明流中，不会含有类型为 False 的常量。HOL4 定义与 Lean 原定义的对应关系仍需审查。定理范围不含解析器、编译后的程序或 Lean 自身的内核。"
+      },
+      "evidence": {
+        "en": "Author formalization in HOL4",
+        "zh": "作者提供的 HOL4 形式化"
+      },
+      "tone": "formal",
+      "sources": [
+        "https://github.com/AndrewVSutherland/con-leche-hol/blob/65c619a3489893a094fcc1e2d36a7abb4ed6580a/README.md",
+        "https://github.com/AndrewVSutherland/con-leche-hol/blob/28087f204488568a0b8b41e08356426bf88fb074/trusted_t4/TOP_STATEMENTS.txt",
+        "https://github.com/AndrewVSutherland/con-leche-hol/blob/28087f204488568a0b8b41e08356426bf88fb074/VERIFICATION.md",
+        "https://github.com/AndrewVSutherland/con-leche-hol/blob/28087f204488568a0b8b41e08356426bf88fb074/docs/verify/fresh-vm.summary.txt",
+        "https://github.com/AndrewVSutherland/con-leche-hol/blob/28087f204488568a0b8b41e08356426bf88fb074/README.md#how-much-to-trust-it"
+      ]
+    },
+    {
+      "number": "144",
+      "date": "2026-12-27",
+      "impact": "major",
+      "subject": {
+        "en": "Arithmetic statistics",
+        "zh": "算术统计"
+      },
+      "title": {
+        "en": "An explicit error bound for counting elliptic curves by conductor",
+        "zh": "按导子计数有理数域上椭圆曲线的显式误差界"
+      },
+      "contribution": {
+        "en": "Andrew Sutherland set the problem. GPT agents worked on the mathematics and Lean proof. Claude adapted the short tangent theorem from Luke Sernau’s abc-lean rewrite of the Alpöge–Anonymous–Claude work. The proof uses this intermediate result directly.",
+        "zh": "Andrew Sutherland 提出问题，GPT 智能体参与数学推导和 Lean 证明。Claude 从 Luke Sernau 重写的 abc-lean 中接入短切向量定理。证明直接使用了 Alpöge、匿名合作者与 Claude 工作中的这一中间结果。"
+      },
+      "scope": {
+        "en": "N(X) counts ℚ-isomorphism classes of elliptic curves of conductor at most X, once each. The Lean theorem gives |N(X) − cX^(5/6)| ≤ X^(37/48) for X ≥ T₄(10^109), where T₀(y) = y and Tₙ₊₁(y) = 2^(Tₙ(y)). It uses Tate forms and Ogg’s formula for the conductor. Equivalence with the Galois representation definition is outside this proof.",
+        "zh": "N(X) 统计导子不超过 X 的椭圆曲线，每个有理数域上的同构类只计一次。Lean 定理给出 |N(X) − cX^(5/6)| ≤ X^(37/48)，适用范围为 X ≥ T₄(10^109)，其中 T₀(y) = y，Tₙ₊₁(y) = 2^(Tₙ(y))。导子由 Tate 算法的终止形式和 Ogg 公式定义，与伽罗瓦表示定义的等价性需另行证明。"
+      },
+      "evidence": {
+        "en": "Author formalization in Lean",
+        "zh": "作者提供的 Lean 形式化"
+      },
+      "tone": "formal",
+      "sources": [
+        "https://github.com/AndrewVSutherland/ecq-conductor-count/blob/586ef9390a4645915ca6794c80fd1071c0ca0c30/README.md",
+        "https://github.com/AndrewVSutherland/ecq-conductor-count/blob/586ef9390a4645915ca6794c80fd1071c0ca0c30/Conductor/Statement.lean",
+        "https://github.com/AndrewVSutherland/ecq-conductor-count/blob/586ef9390a4645915ca6794c80fd1071c0ca0c30/Fourfold.lean",
+        "https://github.com/AndrewVSutherland/ecq-conductor-count/blob/586ef9390a4645915ca6794c80fd1071c0ca0c30/Fourfold/Arithmetic.lean",
+        "https://github.com/AndrewVSutherland/ecq-conductor-count/blob/586ef9390a4645915ca6794c80fd1071c0ca0c30/formalization.yaml"
+      ],
+      "highlight": {
+        "en": "The error bound has coefficient one. Its explicit threshold starts at 10^109 and raises 2 to the preceding value four times.",
+        "zh": "误差项的系数为 1。适用门槛极高，从 10^109 开始，连续四次把上一步的数作为 2 的指数。"
+      }
     }
   ]
 }
